@@ -1,0 +1,27 @@
+{
+  "name": "snackflow-erp",
+  "version": "1.0.0",
+  "description": "Order-to-Audit ERP for Small Food Manufacturer (Centre for Digital Infrastructure, NIT Tiruchirappalli)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node test/tax_stock.test.js && node test/benchmark.test.js",
+    "benchmark": "node test/benchmark.test.js"
+  },
+  "keywords": [
+    "order-to-audit",
+    "erp",
+    "gst",
+    "bom",
+    "food-manufacturing",
+    "inventory-ledger"
+  ],
+  "author": "Antigravity Engineer",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "sql.js": "^1.11.0"
+  }
+}

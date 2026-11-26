@@ -1,0 +1,4 @@
+node_modules/
+snackflow.sqlite
+*.log
+.DS_Store
