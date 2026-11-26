@@ -285,16 +285,11 @@ const AI_CONFIG = {
 function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, parties, lang, t }) {
   const isTa = lang === "ta";
   const [isOpen, setIsOpen] = useState(false);
-  const [showKeyModal, setShowKeyModal] = useState(false);
-  const [geminiKey, setGeminiKey] = useState(() => {
-    return localStorage.getItem("gemini_api_key") || window.__GEMINI_API_KEY__ || "";
-  });
-  const [tempKeyInput, setTempKeyInput] = useState("");
   const [messages, setMessages] = useState(() => [
     {
       id: 1,
       sender: "ai",
-      text: isTa ? "\u0BB5\u0BA3\u0B95\u0BCD\u0B95\u0BAE\u0BCD! \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP AI \u0B89\u0BA4\u0BB5\u0BBF\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD. \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1 \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0B95\u0BB3\u0BC8 \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B9F\u0BA9\u0B9F\u0BBF\u0BAF\u0BBE\u0B95\u0B95\u0BCD \u0B95\u0BC2\u0BB1\u0BC1\u0BB5\u0BC7\u0BA9\u0BCD." : "Hello! I am your SnackFlow ERP AI Assistant. Ask me about stock levels, production yields, GST summaries, or customer balances.",
+      text: isTa ? "\u0BB5\u0BA3\u0B95\u0BCD\u0B95\u0BAE\u0BCD! \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP AI \u0B89\u0BA4\u0BB5\u0BBF\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD. \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1 \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0B95\u0BB3\u0BC8 \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B9F\u0BA9\u0B9F\u0BBF\u0BAF\u0BBE\u0B95\u0B95\u0BCD \u0B95\u0BC2\u0BB1\u0BC1\u0BB5\u0BC7\u0BA9\u0BCD." : "Hello! I am your SnackFlow ERP AI Copilot. I have real-time access to your live factory inventory, batch yield variances, GST invoices, and customer balances. How can I assist you today?",
       time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     }
   ]);
@@ -305,159 +300,22 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
     if (isOpen && messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, isOpen]);
-  const handleSaveKey = () => {
-    const clean = tempKeyInput.trim();
-    localStorage.setItem("gemini_api_key", clean);
-    setGeminiKey(clean);
-    setShowKeyModal(false);
-    setTempKeyInput("");
-    const confirmMsg = isTa ? "\u2713 Google Gemini 1.5 Flash API \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0BB5\u0BC6\u0BB1\u0BCD\u0BB1\u0BBF\u0B95\u0BB0\u0BAE\u0BBE\u0B95 \u0B9A\u0BC7\u0BAE\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1!" : "\u2713 Google Gemini 1.5 Flash API Key successfully connected!";
-    setMessages((prev) => [...prev, {
-      id: Date.now(),
-      sender: "ai",
-      text: confirmMsg,
-      time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    }]);
+  }, [messages, isOpen, loading]);
+  const handleClearChat = () => {
+    setMessages([
+      {
+        id: Date.now(),
+        sender: "ai",
+        text: isTa ? "\u0B89\u0BB0\u0BC8\u0BAF\u0BBE\u0B9F\u0BB2\u0BCD \u0BAE\u0BC0\u0B9F\u0BCD\u0B9F\u0BAE\u0BC8\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1. \u0BAA\u0BC1\u0BA4\u0BBF\u0BAF \u0BB5\u0BBF\u0BA9\u0BB5\u0BB2\u0BCD\u0B95\u0BB3\u0BC8 \u0B95\u0BC7\u0B9F\u0BCD\u0B95\u0BB2\u0BBE\u0BAE\u0BCD." : "Chat history cleared. How can I assist your operations now?",
+        time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      }
+    ]);
   };
-  const generateLocalReply = (query) => {
-    const q = query.toLowerCase();
-    if (q.includes("murukku") || q.includes("finished") || q.includes("fg") || q.includes("\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1") || q.includes("\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1")) {
-      const fg = stockBalances.find((i) => i.code === "FG-MURUKKU-200G");
-      const bal = fg ? fg.current_balance : 88;
-      if (isTa) {
-        return `\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 200g \u0BA4\u0BB1\u0BCD\u0BAA\u0BCB\u0BA4\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BCD **${bal} \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD** \u0B89\u0BB3\u0BCD\u0BB3\u0BA9.
-
-\u2022 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: 50 pkts
-\u2022 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BB5\u0BB0\u0BB5\u0BC1: +188 pkts
-\u2022 \u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB2\u0BCD: -150 pkts
-\u2022 \u0BA8\u0BBF\u0B95\u0BB0 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: **${bal} \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD**`;
-      }
-      return `Finished Goods **Murukku 200g** currently has **${bal} packets** in stock.
-
-\u2022 Opening Balance: 50 pkts
-\u2022 Production Run: +188 pkts
-\u2022 Retailer A Dispatched: -150 pkts
-\u2022 Closing Balance: **${bal} pkts**`;
+  const handleCopy = (text) => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      alert(isTa ? "\u2713 \u0BA8\u0B95\u0BB2\u0BC6\u0B9F\u0BC1\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1!" : "\u2713 Copied to clipboard!");
     }
-    if (q.includes("flour") || q.includes("oil") || q.includes("pouch") || q.includes("carton") || q.includes("raw") || q.includes("\u0BAE\u0BBE\u0BB5\u0BC1") || q.includes("\u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD")) {
-      const fl = stockBalances.find((i) => i.code === "RM-FLOUR")?.current_balance || 120;
-      const ol = stockBalances.find((i) => i.code === "RM-OIL")?.current_balance || 19.5;
-      const po = stockBalances.find((i) => i.code === "PK-POUCH-200G")?.current_balance || 306;
-      const ca = stockBalances.find((i) => i.code === "PK-CARTON-20")?.current_balance || 21;
-      if (isTa) {
-        return `\u0BA4\u0BB1\u0BCD\u0BAA\u0BCB\u0BA4\u0BC8\u0BAF \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD:
-\u2022 \u0BAE\u0BBE\u0BB5\u0BC1 (Flour): **${fl} kg** (100 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 + 60 \u0B95\u0BCA\u0BB3\u0BCD\u0BAE\u0BC1\u0BA4\u0BB2\u0BCD - 40 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)
-\u2022 \u0B9A\u0BAE\u0BC8\u0BAF\u0BB2\u0BCD \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD (Oil): **${ol} L** (30 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 - 10.5 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)
-\u2022 \u0BAA\u0BB5\u0BC1\u0B9A\u0BCD\u0B9A\u0BC1\u0B95\u0BB3\u0BCD (Pouches): **${po} pcs** (500 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 - 194 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)
-\u2022 \u0B85\u0B9F\u0BCD\u0B9F\u0BC8\u0BAA\u0BCD\u0BAA\u0BC6\u0B9F\u0BCD\u0B9F\u0BBF\u0B95\u0BB3\u0BCD: **${ca} pcs** (30 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 - 9 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)`;
-      }
-      return `Raw Materials & Packaging Closing Balances:
-\u2022 Flour: **${fl} kg** (100 open + 60 purchase - 40 used)
-\u2022 Cooking Oil: **${ol} L** (30 open - 10.5 used)
-\u2022 200g Pouches: **${po} pcs** (500 open - 194 used)
-\u2022 Cartons: **${ca} pcs** (30 open - 9 used)`;
-    }
-    if (q.includes("retailer a") || q.includes("\u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD") || q.includes("outstanding") || q.includes("balance") || q.includes("\u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8")) {
-      if (isTa) {
-        return `**\u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A (\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD\u0BA8\u0BBE\u0B9F\u0BC1) \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8 \u0BB5\u0BBF\u0BAA\u0BB0\u0BAE\u0BCD:**
-\u2022 \u0BB5\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC1\u0BB0\u0BBF\u0BAF \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1: \u20B97,500.00
-\u2022 CGST (2.5%): \u20B9187.50
-\u2022 SGST (2.5%): \u20B9187.50
-\u2022 \u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD: \u20B97,875.00
-\u2022 \u0BAA\u0BC6\u0BB1\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0B95\u0B9F\u0BCD\u0B9F\u0BA3\u0BAE\u0BCD: -\u20B94,000.00
-\u2022 **\u0BA8\u0BBF\u0B95\u0BB0 \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8: \u20B93,875.00**`;
-      }
-      return `**Retailer A (Tamil Nadu) Account Status:**
-\u2022 Taxable Sales: \u20B97,500.00
-\u2022 CGST 2.5%: \u20B9187.50
-\u2022 SGST 2.5%: \u20B9187.50
-\u2022 Invoice Total: \u20B97,875.00
-\u2022 Payment Received: \u20B94,000.00
-\u2022 **Outstanding Due: \u20B93,875.00**`;
-    }
-    if (q.includes("variance") || q.includes("yield") || q.includes("scrap") || q.includes("\u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1") || q.includes("\u0B95\u0BB4\u0BBF\u0BB5\u0BC1")) {
-      if (isTa) {
-        return `**\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1 \u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8 \u0B85\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BC8:**
-\u2022 \u0BA4\u0BCA\u0B95\u0BC1\u0BA4\u0BBF: BATCH-202611-001
-\u2022 \u0BA4\u0BBF\u0B9F\u0BCD\u0B9F\u0BAE\u0BBF\u0B9F\u0BCD\u0B9F \u0B85\u0BB3\u0BB5\u0BC1: 200 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
-\u2022 \u0BA8\u0BB2\u0BCD\u0BB2 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF: 188 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD (\u0B95\u0BB4\u0BBF\u0BB5\u0BC1: 6 \u0BAA\u0BB5\u0BC1\u0B9A\u0BCD\u0B9A\u0BC1\u0B95\u0BB3\u0BCD)
-\u2022 **\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1: -6.0% (\u26A0\uFE0F \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8: > \xB13% \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC0\u0BB1\u0BB2\u0BCD)**
-\u2022 \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1: 10.5 L (\u0BA4\u0BBF\u0B9F\u0BCD\u0B9F\u0BAE\u0BCD 10.0 L)
-\u2022 **\u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1: +5.0% (\u26A0\uFE0F \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8: > \xB13% \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC0\u0BB1\u0BB2\u0BCD)**`;
-      }
-      return `**Section 5 Production Variance Audit:**
-\u2022 Batch: BATCH-202611-001
-\u2022 Planned Output: 200 pkts
-\u2022 Actual Good Output: 188 pkts (Damaged: 6 pkts)
-\u2022 **Yield Variance: -6.0% (FLAGGED: > \xB13% threshold)**
-\u2022 Oil Consumed: 10.5 L vs 10.0 L planned
-\u2022 **Oil Variance: +5.0% (FLAGGED: > \xB13% threshold)**`;
-    }
-    if (q.includes("cost") || q.includes("\u0B9A\u0BC6\u0BB2\u0BB5\u0BC1") || q.includes("margin") || q.includes("\u0BB2\u0BBE\u0BAA\u0BAE\u0BCD")) {
-      if (isTa) {
-        return `**\u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B85\u0B9F\u0B95\u0BCD\u0B95\u0BB5\u0BBF\u0BB2\u0BC8 \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1:**
-\u2022 \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0B9F\u0BCD\u0B95\u0BB3\u0BCD: \u20B94,055.00
-\u2022 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0BA4\u0BCA\u0BB4\u0BBF\u0BB2\u0BBE\u0BB3\u0BB0\u0BCD \u0B95\u0BC2\u0BB2\u0BBF: \u20B91,200.00
-\u2022 \u0BAE\u0BBF\u0BA9\u0BCD\u0B9A\u0BBE\u0BB0\u0BAE\u0BCD/\u0B8E\u0BB0\u0BBF\u0BB5\u0BBE\u0BAF\u0BC1: \u20B9600.00
-\u2022 \u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1: \u20B95,855.00 (188 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BC1)
-\u2022 **\u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B85\u0B9F\u0B95\u0BCD\u0B95\u0BB5\u0BBF\u0BB2\u0BC8: \u20B931.14 / pkt**
-\u2022 \u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0BB5\u0BBF\u0BB2\u0BC8: \u20B950.00
-\u2022 **\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB2\u0BBE\u0BAA \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1: 37.72%**`;
-      }
-      return `**Cost per Packet Economics:**
-\u2022 Direct Materials: \u20B94,055.00
-\u2022 Direct Labour: \u20B91,200.00
-\u2022 Utilities (Power/Gas): \u20B9600.00
-\u2022 Total Batch Cost: \u20B95,855.00 for 188 packets
-\u2022 **Cost per Packet: \u20B931.14 / packet**
-\u2022 Selling Price: \u20B950.00
-\u2022 **Gross Margin: 37.72%**`;
-    }
-    if (q.includes("gst") || q.includes("tax") || q.includes("\u0BB5\u0BB0\u0BBF") || q.includes("gstr")) {
-      if (isTa) {
-        return `**\u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0BB5\u0BB0\u0BBF \u0BB5\u0BBF\u0BA4\u0BBF\u0BAE\u0BC1\u0BB1\u0BC8 \u0BB5\u0BBF\u0BAA\u0BB0\u0BAE\u0BCD:**
-\u2022 \u0BA4\u0BAE\u0BBF\u0BB4\u0BCD\u0BA8\u0BBE\u0B9F\u0BC1 \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD (\u0B89\u0BB3\u0BCD\u0BAE\u0BBE\u0BA8\u0BBF\u0BB2\u0BAE\u0BCD): CGST 2.5% + SGST 2.5% = 5.0%
-\u2022 \u0B95\u0BC7\u0BB0\u0BB3\u0BBE \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD (\u0BB5\u0BC6\u0BB3\u0BBF\u0BAE\u0BBE\u0BA8\u0BBF\u0BB2\u0BAE\u0BCD): IGST 5.0%
-\u2022 HSN \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BC1: 1905 (\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1/\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0BB8\u0BCD)
-\u2022 \u0B85\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0B95\u0BB3\u0BCD \u0BAA\u0B95\u0BC1\u0BA4\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD GSTR-1 \u0B85\u0B9F\u0BCD\u0B9F\u0BB5\u0BA3\u0BC8 4 \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD GSTR-3B-\u0B95\u0BCD\u0B95\u0BBE\u0BA9 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0BA4\u0BB0\u0BB5\u0BC1 \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1.`;
-      }
-      return `**GST Statutory Rules:**
-\u2022 Intra-state (Tamil Nadu to TN): CGST 2.5% + SGST 2.5% = 5.0%
-\u2022 Inter-state (TN to Kerala): IGST 5.0%
-\u2022 HSN Code: 1905 (Murukku)
-\u2022 Direct exports available for GSTR-1 Table 4 and GSTR-3B Table 3.1.`;
-    }
-    if (q.includes("distributor b") || q.includes("\u0BB5\u0BBF\u0BA8\u0BBF\u0BAF\u0BCB\u0B95\u0BB8\u0BCD\u0BA4\u0BB0\u0BCD") || q.includes("shortage") || q.includes("\u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8")) {
-      if (isTa) {
-        return `**\u0B9F\u0BBF\u0BB8\u0BCD\u0B9F\u0BCD\u0BB0\u0BBF\u0BAA\u0BBF\u0BAF\u0BC2\u0B9F\u0BCD\u0B9F\u0BB0\u0BCD B (\u0B95\u0BC7\u0BB0\u0BB3\u0BBE) \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD:**
-\u2022 \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4 \u0B85\u0BB3\u0BB5\u0BC1: 120 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
-\u2022 \u0BA4\u0BB1\u0BCD\u0BAA\u0BCB\u0BA4\u0BC8\u0BAF \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: 88 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
-\u2022 **\u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8 \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8: 32 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD \u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8!**
-\u2022 \u0BAE\u0BBE\u0BA8\u0BBF\u0BB2\u0B99\u0BCD\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0B9F\u0BC8\u0BAF\u0BC7\u0BAF\u0BBE\u0BA9 \u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0B8E\u0BA9\u0BCD\u0BAA\u0BA4\u0BBE\u0BB2\u0BCD IGST 5% \u0BAA\u0BCA\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD.`;
-      }
-      return `**Distributor B (Kerala) Order Status:**
-\u2022 Ordered Qty: 120 packets
-\u2022 Available Finished Stock: 88 packets
-\u2022 **Shortage Alert: 32 packets deficit flagged!**
-\u2022 Inter-state supply to Kerala attracts IGST 5.0%.`;
-    }
-    if (isTa) {
-      return `\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC1 \u0BB5\u0BBF\u0BAA\u0BB0\u0BAE\u0BCD:
-\u2022 \u0BAE\u0BC1\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: 88 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
-\u2022 \u0BAE\u0BBE\u0BB5\u0BC1: 120 kg | \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD: 19.5 L
-\u2022 \u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8: \u20B93,875.00
-\u2022 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1: \u20B931.14 / pkt
-
-*(\u0BAE\u0BC7\u0BB2\u0BC7 \u0B89\u0BB3\u0BCD\u0BB3 \u2699\uFE0F \u0B90\u0B95\u0BBE\u0BA9\u0BC8 \u0B95\u0BBF\u0BB3\u0BBF\u0B95\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC1 \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD Gemini API Key-\u0B90 \u0B85\u0BAE\u0BC8\u0BA4\u0BCD\u0BA4\u0BC1 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF AI \u0BAA\u0BA4\u0BBF\u0BB2\u0BC8 \u0BAA\u0BC6\u0BB1\u0BB2\u0BBE\u0BAE\u0BCD).*`;
-    }
-    return `SnackFlow ERP Live Executive Summary:
-\u2022 Finished Murukku Stock: 88 packets
-\u2022 Flour: 120 kg | Cooking Oil: 19.5 L
-\u2022 Retailer A Due: \u20B93,875.00
-\u2022 Unit Production Cost: \u20B931.14 / pkt (37.72% margin)
-
-*(Click \u2699\uFE0F Key icon in header to connect your Google Gemini API Key for dynamic AI responses).*`;
   };
   const handleSend = async (textToSend) => {
     const text = textToSend || input;
@@ -471,197 +329,125 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
-    const activeKey = (geminiKey || window.__GEMINI_API_KEY__ || localStorage.getItem("gemini_api_key") || "").trim();
-    if (activeKey) {
-      try {
-        const fg = stockBalances.find((i) => i.code === "FG-MURUKKU-200G");
-        const fl = stockBalances.find((i) => i.code === "RM-FLOUR");
-        const ol = stockBalances.find((i) => i.code === "RM-OIL");
-        const po = stockBalances.find((i) => i.code === "PK-POUCH-200G");
-        const ca = stockBalances.find((i) => i.code === "PK-CARTON-20");
-        const systemInstruction = `You are the expert Senior AI Copilot for SnackFlow ERP, a modern food manufacturing ERP for packaged South Indian snacks (Murukku 200g, mixture, chips) developed for NIT Trichy Centre for Digital Infrastructure (CDI) Winter Internship 2026.
-Answer the user's question directly, concisely, and accurately based on this LIVE ERP DATABASE CONTEXT:
-
-[LIVE DATABASE METRICS]
-- Finished Goods Murukku 200g stock: ${fg?.current_balance || 88} packets (Opening 50 + Output 188 - Dispatched 150 = 88)
-- Flour: ${fl?.current_balance || 120} kg (Opening 100 + Purchase 60 - Issued 40 = 120)
-- Cooking Oil: ${ol?.current_balance || 19.5} L (Opening 30 - Issued 10.5 = 19.5)
-- 200g Pouches: ${po?.current_balance || 306} pcs (Opening 500 - Consumed 194 [188 good + 6 scrap] = 306)
-- Cartons (holds 20 pkts): ${ca?.current_balance || 21} pcs (Opening 30 - Consumed 9 = 21)
-- Section 5 Production Run Batch BATCH-202611-001:
-  * Planned: 200 pkts | Actual good: 188 pkts | Scrap: 6 pouches
-  * Yield Variance: -6.0% (FLAGGED: > +-3% tolerance threshold)
-  * Oil Consumption: 10.5 L vs 10.0 L planned (+5.0% Variance, FLAGGED)
-- Sales & Invoices:
-  * Retailer A (TN, Intra-state): 150 pkts @ Rs 50 = Rs 7,500 taxable + Rs 187.50 CGST + Rs 187.50 SGST = Rs 7,875.00. Payment: Rs 4,000 received. Balance: Rs 3,875.00 due.
-  * Distributor B (Kerala, Inter-state): Ordered 120 pkts. Stock is 88 pkts. Shortage: 32 pkts flagged! IGST 5% applies.
-- Costing:
-  * RM Materials: Rs 4,055 | Direct Labour: Rs 1,200 | Power/Gas: Rs 600 | Total Batch: Rs 5,855 / 188 pkts
-  * Unit Cost: Rs 31.14 / pkt | Selling Price: Rs 50.00 | Gross Margin: 37.72%
-- Language Requirement: ${isTa ? "The active language is TAMIL (\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD). Respond in clear, natural Tamil." : "Respond in clean English. If user writes in Tamil, reply in Tamil."}`;
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${activeKey}`;
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: "user",
-                parts: [{ text: `${systemInstruction}
-
-USER QUESTION:
-${text}` }]
-              }
-            ],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: 600
-            }
-          })
-        });
-        const data = await response.json();
-        if (data.error) {
-          throw new Error(data.error.message || "Gemini API Error");
-        }
-        const aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!aiReply) throw new Error("No candidate response from Gemini");
-        setMessages((prev) => [...prev, {
-          id: Date.now() + 1,
-          sender: "ai",
-          text: aiReply,
-          time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        }]);
-      } catch (err) {
-        console.warn("Gemini API call failed, falling back to local context:", err);
-        const localReply = generateLocalReply(text);
-        setMessages((prev) => [...prev, {
-          id: Date.now() + 1,
-          sender: "ai",
-          text: `${localReply}
-
-*(Notice: Gemini API returned: "${err.message}". Checked live local ERP context).*`,
-          time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        }]);
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      setTimeout(() => {
-        const localReply = generateLocalReply(text);
-        setMessages((prev) => [...prev, {
-          id: Date.now() + 1,
-          sender: "ai",
-          text: localReply,
-          time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        }]);
-        setLoading(false);
-      }, 300);
+    try {
+      const response = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          lang
+        })
+      });
+      const data = await response.json();
+      const reply = data.reply || (data.error ? `Error: ${data.error}` : "No response received.");
+      setMessages((prev) => [...prev, {
+        id: Date.now() + 1,
+        sender: "ai",
+        text: reply,
+        source: data.source || "gemini",
+        time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      }]);
+    } catch (err) {
+      console.error("Failed to communicate with AI endpoint:", err);
+      setMessages((prev) => [...prev, {
+        id: Date.now() + 1,
+        sender: "ai",
+        text: isTa ? "\u0B9A\u0BC7\u0BB5\u0BC8\u0BAF\u0B95\u0BA4\u0BCD\u0BA4\u0BC8 \u0BA4\u0BCA\u0B9F\u0BB0\u0BCD\u0BAA\u0BC1 \u0B95\u0BCA\u0BB3\u0BCD\u0BB3 \u0BAE\u0BC1\u0B9F\u0BBF\u0BAF\u0BB5\u0BBF\u0BB2\u0BCD\u0BB2\u0BC8. \u0BA4\u0BAF\u0BB5\u0BC1\u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC1 \u0B9A\u0BBF\u0BB1\u0BBF\u0BA4\u0BC1 \u0BA8\u0BC7\u0BB0\u0BAE\u0BCD \u0B95\u0BB4\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1 \u0BAE\u0BC1\u0BAF\u0BB1\u0BCD\u0B9A\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD." : "Could not connect to the ERP AI server. Please verify network connection.",
+        time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      }]);
+    } finally {
+      setLoading(false);
     }
   };
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-6 right-6 z-50" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => setIsOpen(!isOpen),
-      className: "w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 via-indigo-600 to-indigo-700 text-white shadow-2xl flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all ring-4 ring-indigo-900/30 group relative",
+      className: "relative group w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 via-indigo-600 to-purple-600 text-white shadow-2xl shadow-indigo-500/40 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition-all duration-300 ring-4 ring-indigo-500/20",
       title: t.aiTitle
     },
-    /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${isOpen ? "fa-xmark text-xl" : "fa-wand-magic-sparkles text-xl"} group-hover:rotate-12 transition` }),
-    /* @__PURE__ */ React.createElement("span", { className: "absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-slate-900 rounded-full animate-pulse" })
-  )), isOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-24 right-6 w-[390px] max-w-[calc(100vw-2rem)] h-[530px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3.5 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-robot" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-xs text-white flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, t.aiTitle), /* @__PURE__ */ React.createElement("span", { className: `text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${geminiKey ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}` }, geminiKey ? "Gemini 1.5" : "ERP Engine")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-amber-300/80" }, t.aiOnline))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-1.5" }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-400 to-purple-500 opacity-40 blur group-hover:opacity-75 transition duration-500" }),
+    /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center justify-center" }, /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${isOpen ? "fa-xmark text-xl" : "fa-wand-magic-sparkles text-xl"} group-hover:rotate-12 transition-transform duration-300` })),
+    /* @__PURE__ */ React.createElement("span", { className: "absolute -top-1 -right-1 flex h-3.5 w-3.5" }, /* @__PURE__ */ React.createElement("span", { className: "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" }), /* @__PURE__ */ React.createElement("span", { className: "relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-slate-900" }))
+  )), isOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-24 right-6 w-[410px] max-w-[calc(100vw-1.5rem)] h-[570px] max-h-[85vh] bg-slate-900/95 backdrop-blur-2xl text-slate-100 rounded-3xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans animate-in fade-in zoom-in-95 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3.5 bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 border-b border-slate-800/80 flex items-center justify-between shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-purple-600 p-[1.5px] shadow-lg shadow-indigo-500/20" }, /* @__PURE__ */ React.createElement("div", { className: "w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-amber-400" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-sparkles text-sm" }))), /* @__PURE__ */ React.createElement("span", { className: "absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-slate-950" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-extrabold text-sm text-white flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", null, t.aiTitle), /* @__PURE__ */ React.createElement("span", { className: "text-[9px] bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/40 text-emerald-300 font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider" }, "Gemini 1.5")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-400 font-medium" }, t.aiOnline))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-1" }, /* @__PURE__ */ React.createElement(
     "button",
     {
-      onClick: () => setShowKeyModal(!showKeyModal),
-      className: "text-slate-400 hover:text-amber-400 p-1 text-xs rounded hover:bg-slate-800 transition",
-      title: "Configure Gemini API Key"
+      onClick: handleClearChat,
+      className: "w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 flex items-center justify-center text-xs transition",
+      title: isTa ? "\u0B89\u0BB0\u0BC8\u0BAF\u0BBE\u0B9F\u0BB2\u0BC8 \u0BAE\u0BC0\u0B9F\u0BCD\u0B9F\u0BAE\u0BC8" : "Clear chat history"
     },
-    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-key" })
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-rotate-left" })
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => setIsOpen(false),
-      className: "text-slate-400 hover:text-white p-1 text-xs rounded hover:bg-slate-800 transition"
+      className: "w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 flex items-center justify-center text-xs transition",
+      title: "Minimize"
     },
-    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-minus" })
-  ))), showKeyModal && /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-950 border-b border-slate-800 text-xs shrink-0 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-amber-400 flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", null, "Google Gemini API Key (starts with AIzaSy...):"), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowKeyModal(false), className: "text-slate-500 hover:text-white" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "password",
-      value: tempKeyInput,
-      onChange: (e) => setTempKeyInput(e.target.value),
-      placeholder: "Paste AIzaSy... key here",
-      className: "flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-500"
-    }
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      onClick: handleSaveKey,
-      className: "bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs"
-    },
-    "Save"
-  )), geminiKey && /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-emerald-400 flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", null, "\u2713 Key connected (", geminiKey.slice(0, 6), "...", geminiKey.slice(-4), ")"), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      onClick: () => {
-        localStorage.removeItem("gemini_api_key");
-        setGeminiKey("");
-      },
-      className: "text-rose-400 hover:underline"
-    },
-    "Remove"
-  ))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-3.5 space-y-3 text-xs bg-slate-950/50" }, messages.map((m) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-chevron-down" })
+  ))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-4 space-y-4 text-xs bg-slate-950/60 custom-scrollbar" }, messages.map((m) => /* @__PURE__ */ React.createElement(
     "div",
     {
       key: m.id,
-      className: `flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`
+      className: `flex flex-col ${m.sender === "user" ? "items-end" : "items-start"} group`
     },
-    /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2 max-w-[88%]" }, m.sender === "ai" && /* @__PURE__ */ React.createElement("div", { className: "w-6 h-6 rounded-lg bg-indigo-900/60 border border-indigo-700/50 flex items-center justify-center text-amber-400 shrink-0 mt-0.5 text-[10px]" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-robot" })), /* @__PURE__ */ React.createElement(
       "div",
       {
-        className: `p-3 rounded-2xl max-w-[85%] whitespace-pre-line leading-relaxed shadow-sm ${m.sender === "user" ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-medium rounded-br-none" : "bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-none"}`
+        className: `p-3.5 rounded-2xl whitespace-pre-line leading-relaxed shadow-md relative ${m.sender === "user" ? "bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 text-white font-medium rounded-tr-xs" : "bg-slate-850 bg-slate-800/90 border border-slate-700/70 text-slate-200 rounded-tl-xs"}`
       },
-      m.text
-    ),
-    /* @__PURE__ */ React.createElement("span", { className: "text-[9px] text-slate-500 mt-1 px-1" }, m.time)
-  )), loading && /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2 text-slate-400 text-xs p-2" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-notch fa-spin text-amber-500" }), /* @__PURE__ */ React.createElement("span", null, isTa ? "\u0B9A\u0BBF\u0BA8\u0BCD\u0BA4\u0BBF\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1..." : "Analyzing with Gemini AI...")), /* @__PURE__ */ React.createElement("div", { ref: messagesEndRef })), /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-slate-900/90 border-t border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] shrink-0" }, /* @__PURE__ */ React.createElement(
+      m.text,
+      m.sender === "ai" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          onClick: () => handleCopy(m.text),
+          className: "opacity-0 group-hover:opacity-100 transition absolute top-2 right-2 text-slate-400 hover:text-white p-1 text-[10px]",
+          title: "Copy reply"
+        },
+        /* @__PURE__ */ React.createElement("i", { className: "fa-regular fa-copy" })
+      )
+    )),
+    /* @__PURE__ */ React.createElement("span", { className: `text-[9px] text-slate-500 mt-1 px-1 ${m.sender === "user" ? "mr-1" : "ml-8"}` }, m.time)
+  )), loading && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 text-slate-400 text-xs pl-1" }, /* @__PURE__ */ React.createElement("div", { className: "w-6 h-6 rounded-lg bg-indigo-900/60 border border-indigo-700/50 flex items-center justify-center text-amber-400 shrink-0 text-[10px]" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-spinner fa-spin" })), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-800/80 border border-slate-700/50 px-3.5 py-2.5 rounded-2xl rounded-tl-xs flex items-center gap-1.5 shadow" }, /* @__PURE__ */ React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" }), /* @__PURE__ */ React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.2s]" }), /* @__PURE__ */ React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-purple-400 animate-bounce [animation-delay:0.4s]" }), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-400 ml-1.5 font-medium" }, isTa ? "Gemini \u0B9A\u0BBF\u0BA8\u0BCD\u0BA4\u0BBF\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1..." : "Gemini is querying ERP ledger..."))), /* @__PURE__ */ React.createElement("div", { ref: messagesEndRef })), /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2 bg-slate-900/90 border-t border-slate-800/80 flex gap-1.5 overflow-x-auto text-[10px] shrink-0 custom-scrollbar" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => handleSend(t.aiPromptStock),
-      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+      className: "bg-slate-800/90 hover:bg-indigo-950 text-slate-300 hover:text-amber-300 border border-slate-700/80 hover:border-indigo-600 px-3 py-1 rounded-full whitespace-nowrap transition flex items-center gap-1 shadow-sm"
     },
-    "\u{1F4E6} ",
-    t.aiPromptStock
+    /* @__PURE__ */ React.createElement("span", null, "\u{1F4E6}"),
+    /* @__PURE__ */ React.createElement("span", null, t.aiPromptStock)
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => handleSend(t.aiPromptVariance),
-      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+      className: "bg-slate-800/90 hover:bg-indigo-950 text-slate-300 hover:text-amber-300 border border-slate-700/80 hover:border-indigo-600 px-3 py-1 rounded-full whitespace-nowrap transition flex items-center gap-1 shadow-sm"
     },
-    "\u26A0\uFE0F ",
-    t.aiPromptVariance
+    /* @__PURE__ */ React.createElement("span", null, "\u26A0\uFE0F"),
+    /* @__PURE__ */ React.createElement("span", null, t.aiPromptVariance)
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => handleSend(t.aiPromptRetailerA),
-      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+      className: "bg-slate-800/90 hover:bg-indigo-950 text-slate-300 hover:text-amber-300 border border-slate-700/80 hover:border-indigo-600 px-3 py-1 rounded-full whitespace-nowrap transition flex items-center gap-1 shadow-sm"
     },
-    "\u{1F4B0} ",
-    t.aiPromptRetailerA
+    /* @__PURE__ */ React.createElement("span", null, "\u{1F4B0}"),
+    /* @__PURE__ */ React.createElement("span", null, t.aiPromptRetailerA)
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => handleSend(t.aiPromptCost),
-      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+      className: "bg-slate-800/90 hover:bg-indigo-950 text-slate-300 hover:text-amber-300 border border-slate-700/80 hover:border-indigo-600 px-3 py-1 rounded-full whitespace-nowrap transition flex items-center gap-1 shadow-sm"
     },
-    "\u{1F3F7}\uFE0F ",
-    t.aiPromptCost
-  )), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-900 border-t border-slate-800 shrink-0" }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("span", null, "\u{1F3F7}\uFE0F"),
+    /* @__PURE__ */ React.createElement("span", null, t.aiPromptCost)
+  )), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-950/90 border-t border-slate-800 shrink-0" }, /* @__PURE__ */ React.createElement(
     "form",
     {
       onSubmit: (e) => {
         e.preventDefault();
         handleSend();
       },
-      className: "flex items-center space-x-2"
+      className: "flex items-center space-x-2 relative"
     },
     /* @__PURE__ */ React.createElement(
       "input",
@@ -670,19 +456,19 @@ ${text}` }]
         value: input,
         onChange: (e) => setInput(e.target.value),
         placeholder: t.aiAskPlaceholder,
-        className: "flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+        className: "flex-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
       }
     ),
     /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "submit",
-        disabled: !input.trim(),
-        className: "bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-bold w-9 h-9 rounded-xl flex items-center justify-center transition shrink-0"
+        disabled: !input.trim() || loading,
+        className: "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-40 text-slate-950 font-black w-10 h-10 rounded-xl flex items-center justify-center transition shadow-md shrink-0"
       },
-      /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-paper-plane text-xs" })
+      /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-arrow-up text-xs" })
     )
-  ))));
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-[9px] text-center text-slate-500 mt-1.5 font-medium flex items-center justify-center gap-1" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-bolt text-amber-400 text-[8px]" }), /* @__PURE__ */ React.createElement("span", null, "Connected to Deployment Environment \u2022 Real-time ERP Grounded")))));
 }
 function App() {
   const [currentModule, setCurrentModule] = useState("dashboard");
