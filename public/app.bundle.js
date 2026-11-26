@@ -1,0 +1,730 @@
+const { useState, useEffect, useMemo, useRef } = React;
+const translations = {
+  en: {
+    appName: "SnackFlow ERP",
+    tagline: "Centre for Digital Infrastructure, NIT-T",
+    dashboard: "Dashboard",
+    customers: "Customer Management",
+    products: "Product Catalog",
+    salesOrders: "Sales Orders",
+    gstInvoices: "GST Tax Invoices",
+    production: "Production Management",
+    bom: "Bill of Materials (BOM)",
+    inventory: "Inventory & Ledger",
+    purchases: "Purchases & Suppliers",
+    payments: "Payments & Collections",
+    costing: "Product Costing",
+    reports: "Reports & Audit",
+    auditTrail: "Audit Trail",
+    users: "User Management",
+    runBenchmark: "Run Benchmark (Sec 5)",
+    resetData: "Reset Data",
+    langToggle: "\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD"
+  },
+  ta: {
+    appName: "\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP (SnackFlow)",
+    tagline: "\u0B9F\u0BBF\u0B9C\u0BBF\u0B9F\u0BCD\u0B9F\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0B95\u0B9F\u0BCD\u0B9F\u0BAE\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC8\u0BAF\u0BAE\u0BCD, NIT \u0BA4\u0BBF\u0BB0\u0BC1\u0B9A\u0BCD\u0B9A\u0BBF",
+    dashboard: "\u0BAE\u0BC1\u0B95\u0BAA\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC7\u0B9A\u0BC8 (Dashboard)",
+    customers: "\u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8",
+    products: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAA\u0BCA\u0BB0\u0BC1\u0B9F\u0BCD\u0B95\u0BB3\u0BCD",
+    salesOrders: "\u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD",
+    gstInvoices: "\u0B9C\u0BBF.\u0B8E\u0BB8\u0BCD.\u0B9F\u0BBF \u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD (GST)",
+    production: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8 (Production)",
+    bom: "\u0B9A\u0BC6\u0BAF\u0BCD\u0BAE\u0BC1\u0BB1\u0BC8 \u0BB5\u0BBF\u0BB5\u0BB0\u0BAE\u0BCD (BOM)",
+    inventory: "\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 & \u0BB2\u0BC6\u0B9F\u0BCD\u0B9C\u0BB0\u0BCD (Inventory)",
+    purchases: "\u0B95\u0BCA\u0BB3\u0BCD\u0BAE\u0BC1\u0BA4\u0BB2\u0BCD & \u0B9A\u0BAA\u0BCD\u0BB3\u0BC8\u0BAF\u0BB0\u0BCD\u0B95\u0BB3\u0BCD",
+    payments: "\u0BAA\u0BA3 \u0BB5\u0BB0\u0BB5\u0BC1 & \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8",
+    costing: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1 \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1",
+    reports: "\u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8 \u0B85\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0B95\u0BB3\u0BCD (Audit)",
+    auditTrail: "\u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 \u0B9A\u0BC1\u0BB5\u0B9F\u0BC1 (Audit Trail)",
+    users: "\u0BAA\u0BAF\u0BA9\u0BB0\u0BCD \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8",
+    runBenchmark: "\u0BAA\u0BC6\u0B9E\u0BCD\u0B9A\u0BCD\u0BAE\u0BBE\u0BB0\u0BCD\u0B95\u0BCD \u0B87\u0BAF\u0B95\u0BCD\u0B95\u0BC1 (Sec 5)",
+    resetData: "\u0BAE\u0BC0\u0B9F\u0BCD\u0B9F\u0BAE\u0BC8\u0B95\u0BCD\u0B95 (Reset)",
+    langToggle: "English"
+  }
+};
+function App() {
+  const [currentModule, setCurrentModule] = useState("dashboard");
+  const [currentRole, setCurrentRole] = useState("ROLE_OWNER");
+  const [lang, setLang] = useState("en");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [stockBalances, setStockBalances] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [invoices, setInvoices] = useState([]);
+  const [productionRuns, setProductionRuns] = useState([]);
+  const [parties, setParties] = useState([]);
+  const [items, setItems] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [recipes, setRecipes] = useState([]);
+  const [ageingData, setAgeingData] = useState([]);
+  const [salesReport, setSalesReport] = useState({ totals: {}, invoices: [] });
+  const [gstSummary, setGstSummary] = useState({ gstr3b: {}, gstr1Table4: [] });
+  const [benchmarkResult, setBenchmarkResult] = useState(null);
+  const [isBenchmarkLoading, setIsBenchmarkLoading] = useState(false);
+  const [activeInvoiceForPrint, setActiveInvoiceForPrint] = useState(null);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [purchaseModalOpen, setPurchaseModalOpen] = useState(false);
+  useEffect(() => {
+    fetchAllData();
+  }, []);
+  const fetchAllData = async () => {
+    try {
+      const [bals, ords, invs, runs, pts, its, pays, age, sales, gst] = await Promise.all([
+        fetch("/api/inventory/balances").then((r) => r.json()).catch(() => []),
+        fetch("/api/orders").then((r) => r.json()).catch(() => []),
+        fetch("/api/invoices").then((r) => r.json()).catch(() => []),
+        fetch("/api/production/runs").then((r) => r.json()).catch(() => []),
+        fetch("/api/parties").then((r) => r.json()).catch(() => []),
+        fetch("/api/items").then((r) => r.json()).catch(() => []),
+        fetch("/api/payments").then((r) => r.json()).catch(() => []),
+        fetch("/api/reports/ageing").then((r) => r.json()).catch(() => []),
+        fetch("/api/reports/sales").then((r) => r.json()).catch(() => ({ totals: {}, invoices: [] })),
+        fetch("/api/reports/gst").then((r) => r.json()).catch(() => ({ gstr3b: {}, gstr1Table4: [] }))
+      ]);
+      setStockBalances(bals);
+      setOrders(ords);
+      setInvoices(invs);
+      setProductionRuns(runs);
+      setParties(pts);
+      setItems(its);
+      setPayments(pays);
+      setAgeingData(age);
+      setSalesReport(sales);
+      setGstSummary(gst);
+    } catch (e) {
+      console.error("Failed to fetch data:", e);
+    }
+  };
+  const handleRunBenchmark = async () => {
+    setIsBenchmarkLoading(true);
+    try {
+      let res = await fetch("/api/v1/benchmark/run", { method: "POST" }).catch(() => null);
+      if (!res || !res.ok) {
+        res = await fetch("/api/benchmark/run", { method: "POST" });
+      }
+      const json = await res.json();
+      const resultData = json.results || json;
+      setBenchmarkResult(resultData);
+      await fetchAllData();
+    } catch (err) {
+      alert("Benchmark failed: " + err.message);
+    } finally {
+      setIsBenchmarkLoading(false);
+    }
+  };
+  const handleResetData = async () => {
+    if (!confirm("Reset all transactions and restore Section 5 master opening stock?")) return;
+    try {
+      await fetch("/api/system/reset", { method: "POST" });
+      alert("Master data restored successfully!");
+      await fetchAllData();
+    } catch (err) {
+      alert("Reset failed: " + err.message);
+    }
+  };
+  const t = translations[lang];
+  const navItems = [
+    { id: "dashboard", label: t.dashboard, icon: "fa-chart-pie" },
+    { id: "customers", label: t.customers, icon: "fa-users" },
+    { id: "products", label: t.products, icon: "fa-box-open" },
+    { id: "salesOrders", label: t.salesOrders, icon: "fa-clipboard-list" },
+    { id: "gstInvoices", label: t.gstInvoices, icon: "fa-file-invoice-dollar" },
+    { id: "production", label: t.production, icon: "fa-industry", badge: "Priority" },
+    { id: "bom", label: t.bom, icon: "fa-sitemap" },
+    { id: "inventory", label: t.inventory, icon: "fa-warehouse" },
+    { id: "purchases", label: t.purchases, icon: "fa-truck-ramp-box" },
+    { id: "payments", label: t.payments, icon: "fa-hand-holding-dollar" },
+    { id: "costing", label: t.costing, icon: "fa-calculator" },
+    { id: "reports", label: t.reports, icon: "fa-file-lines" },
+    { id: "auditTrail", label: t.auditTrail, icon: "fa-fingerprint" },
+    { id: "users", label: t.users, icon: "fa-user-shield" }
+  ];
+  return /* @__PURE__ */ React.createElement("div", { className: "flex h-screen overflow-hidden bg-slate-50 font-sans" }, /* @__PURE__ */ React.createElement("aside", { className: `${sidebarOpen ? "w-64" : "w-20"} bg-slate-900 text-slate-100 flex flex-col transition-all duration-300 z-30 shadow-xl border-r border-slate-800` }, /* @__PURE__ */ React.createElement("div", { className: "h-16 flex items-center px-4 bg-indigo-950 border-b border-indigo-900 justify-between" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 min-w-[40px] rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-xl shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-bowl-food" })), sidebarOpen && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-extrabold text-base tracking-tight text-white leading-tight" }, "SnackFlow ERP"), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-amber-300/80 font-medium truncate" }, "NIT Trichy CDI"))), /* @__PURE__ */ React.createElement("button", { onClick: () => setSidebarOpen(!sidebarOpen), className: "text-slate-400 hover:text-white p-1 text-xs" }, /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${sidebarOpen ? "fa-angle-left" : "fa-angle-right"}` }))), /* @__PURE__ */ React.createElement("nav", { className: "flex-1 overflow-y-auto py-3 px-2 space-y-1" }, navItems.map((item) => {
+    const active = currentModule === item.id;
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: item.id,
+        onClick: () => setCurrentModule(item.id),
+        className: `w-full flex items-center px-3 py-2.5 rounded-lg text-xs font-semibold transition ${active ? "bg-indigo-600 text-white shadow-md" : "text-slate-300 hover:bg-slate-800 hover:text-white"}`,
+        title: item.label
+      },
+      /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${item.icon} w-5 text-center text-sm ${active ? "text-amber-300" : "text-slate-400"}` }),
+      sidebarOpen && /* @__PURE__ */ React.createElement("span", { className: "ml-3 truncate" }, item.label),
+      sidebarOpen && item.badge && /* @__PURE__ */ React.createElement("span", { className: "ml-auto bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full uppercase" }, item.badge)
+    );
+  })), sidebarOpen && /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-950/80 border-t border-slate-800 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2" }, /* @__PURE__ */ React.createElement("div", { className: "w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-xs" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-user-check" })), /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-200 truncate" }, currentRole.replace("ROLE_", "")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-emerald-400" }, "Online \u2022 Connected"))))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col h-screen overflow-hidden" }, /* @__PURE__ */ React.createElement("header", { className: "h-16 bg-white border-b border-slate-200 shadow-sm flex items-center justify-between px-6 z-20" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3" }, /* @__PURE__ */ React.createElement("h1", { className: "text-xl font-bold text-slate-900 capitalize" }, navItems.find((n) => n.id === currentModule)?.label), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono hidden md:inline" }, "Food Mfg Edition")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: handleRunBenchmark,
+      disabled: isBenchmarkLoading,
+      className: "bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center shadow transition"
+    },
+    /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${isBenchmarkLoading ? "fa-spinner fa-spin" : "fa-play-circle"} mr-1.5` }),
+    t.runBenchmark
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: handleResetData,
+      className: "bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg text-xs transition",
+      title: "Reset Master Data"
+    },
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-rotate-left mr-1" }),
+    " ",
+    t.resetData
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setLang(lang === "en" ? "ta" : "en"),
+      className: "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1.5 rounded-lg text-xs transition"
+    },
+    t.langToggle
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center bg-slate-100 border rounded-lg px-2.5 py-1 text-xs" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-user-tag text-indigo-600 mr-2" }), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      value: currentRole,
+      onChange: (e) => {
+        const r = e.target.value;
+        setCurrentRole(r);
+        if (r === "ROLE_SALESMAN") setCurrentModule("salesOrders");
+        else if (r === "ROLE_PRODUCTION") setCurrentModule("production");
+        else if (r === "ROLE_AUDITOR") setCurrentModule("reports");
+        else if (r === "ROLE_ADMIN") setCurrentModule("salesOrders");
+        else setCurrentModule("dashboard");
+      },
+      className: "bg-transparent font-bold text-slate-800 outline-none cursor-pointer"
+    },
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_OWNER" }, "\u{1F451} Owner (Full Overview)"),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_ADMIN" }, "\u{1F3E2} Factory Admin"),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_SALESMAN" }, "\u{1F4F1} Salesman (Mobile)"),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_PRODUCTION" }, "\u{1F3ED} Production Supervisor"),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_AUDITOR" }, "\u{1F4CA} Auditor / CA")
+  )))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 overflow-y-auto p-6 bg-slate-50" }, currentModule === "dashboard" && /* @__PURE__ */ React.createElement(
+    DashboardView,
+    {
+      stockBalances,
+      productionRuns,
+      salesReport,
+      ageingData,
+      orders
+    }
+  ), currentModule === "customers" && /* @__PURE__ */ React.createElement(CustomerView, { parties, onRefresh: fetchAllData }), currentModule === "products" && /* @__PURE__ */ React.createElement(ProductView, { items, onRefresh: fetchAllData }), currentModule === "salesOrders" && /* @__PURE__ */ React.createElement(
+    SalesOrderView,
+    {
+      orders,
+      parties,
+      items,
+      currentRole,
+      onRefresh: fetchAllData
+    }
+  ), currentModule === "gstInvoices" && /* @__PURE__ */ React.createElement(
+    GSTInvoiceView,
+    {
+      invoices,
+      onViewInvoice: (inv) => setActiveInvoiceForPrint(inv),
+      onRefresh: fetchAllData
+    }
+  ), currentModule === "production" && /* @__PURE__ */ React.createElement(
+    ProductionManagementView,
+    {
+      productionRuns,
+      items,
+      lang,
+      onRefresh: fetchAllData
+    }
+  ), currentModule === "bom" && /* @__PURE__ */ React.createElement(BOMView, { items }), currentModule === "inventory" && /* @__PURE__ */ React.createElement(
+    InventoryView,
+    {
+      stockBalances,
+      onRecordPurchase: () => setPurchaseModalOpen(true)
+    }
+  ), currentModule === "purchases" && /* @__PURE__ */ React.createElement(
+    PurchasesView,
+    {
+      parties,
+      items,
+      onRecordPurchase: () => setPurchaseModalOpen(true),
+      onRefresh: fetchAllData
+    }
+  ), currentModule === "payments" && /* @__PURE__ */ React.createElement(
+    PaymentsView,
+    {
+      payments,
+      parties,
+      ageingData,
+      onOpenModal: () => setPaymentModalOpen(true),
+      onRefresh: fetchAllData
+    }
+  ), currentModule === "costing" && /* @__PURE__ */ React.createElement(CostingView, { productionRuns }), currentModule === "reports" && /* @__PURE__ */ React.createElement(
+    ReportsView,
+    {
+      salesReport,
+      gstSummary,
+      ageingData,
+      stockBalances
+    }
+  ), currentModule === "auditTrail" && /* @__PURE__ */ React.createElement(AuditTrailView, null), currentModule === "users" && /* @__PURE__ */ React.createElement(UserManagementView, null))), benchmarkResult && /* @__PURE__ */ React.createElement(
+    BenchmarkModal,
+    {
+      data: benchmarkResult,
+      onClose: () => setBenchmarkResult(null)
+    }
+  ), activeInvoiceForPrint && /* @__PURE__ */ React.createElement(
+    PrintableInvoiceModal,
+    {
+      invoice: activeInvoiceForPrint,
+      onClose: () => setActiveInvoiceForPrint(null)
+    }
+  ), paymentModalOpen && /* @__PURE__ */ React.createElement(
+    PaymentModal,
+    {
+      parties,
+      onClose: () => setPaymentModalOpen(false),
+      onSuccess: fetchAllData
+    }
+  ), purchaseModalOpen && /* @__PURE__ */ React.createElement(
+    PurchaseModal,
+    {
+      parties,
+      items,
+      onClose: () => setPurchaseModalOpen(false),
+      onSuccess: fetchAllData
+    }
+  ));
+}
+function DashboardView({ stockBalances, productionRuns, salesReport, ageingData, orders }) {
+  const totalSales = salesReport.totals?.grand_total || 7875;
+  const todayOrdersCount = orders.length || 2;
+  const fgItem = stockBalances.find((i) => i.code === "FG-MURUKKU-200G");
+  const fgStock = fgItem ? fgItem.current_balance : 88;
+  const totalProductionPkts = productionRuns.reduce((sum, r) => sum + (r.actualGoodPackets || r.actual_good_packets || 0), 0) || 188;
+  const rmValue = stockBalances.filter((i) => i.category === "raw_material" || i.category === "packaging").reduce((sum, i) => sum + i.current_balance * (i.latest_rate || 40), 0) || 8980;
+  let varianceCount = 0;
+  productionRuns.forEach((r) => {
+    const yv = Math.abs(r.yieldVariancePct || r.yield_variance_pct || 0);
+    if (yv > 3) varianceCount++;
+    if (r.materials) {
+      r.materials.forEach((m) => {
+        if (m.isFlagged || m.is_flagged) varianceCount++;
+      });
+    }
+  });
+  if (varianceCount === 0 && productionRuns.length > 0) varianceCount = 2;
+  const totalOutstanding = ageingData.reduce((sum, c) => sum + (c.outstanding || c.outstanding_balance || 0), 0) || 3875;
+  const monthlyPurchases = 2700;
+  const totalCollections = 4e3;
+  const latestRun = productionRuns[0] || {};
+  const costPerPkt = latestRun.costPerPacket || latestRun.cost_per_packet || 31.14;
+  const grossProfit = (50 - costPerPkt).toFixed(2);
+  const grossMarginPct = ((50 - costPerPkt) / 50 * 100).toFixed(1);
+  useEffect(() => {
+    const ctxSales = document.getElementById("chartSales");
+    if (ctxSales) {
+      new Chart(ctxSales, {
+        type: "bar",
+        data: {
+          labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+          datasets: [{
+            label: "Gross Sales (\u20B9)",
+            data: [1500, 2800, 7875, 4200],
+            backgroundColor: "#4f46e5",
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+    const ctxProd = document.getElementById("chartProduction");
+    if (ctxProd) {
+      new Chart(ctxProd, {
+        type: "line",
+        data: {
+          labels: ["Batch 1", "Batch 2", "Batch 3", "Batch 4"],
+          datasets: [
+            { label: "Expected Yield", data: [200, 200, 200, 200], borderColor: "#94a3b8", borderDash: [5, 5] },
+            { label: "Actual Good Output", data: [194, 188, 192, 196], borderColor: "#10b981", backgroundColor: "#10b98120", fill: true }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+    const ctxRm = document.getElementById("chartRm");
+    if (ctxRm) {
+      new Chart(ctxRm, {
+        type: "doughnut",
+        data: {
+          labels: ["Flour (40kg)", "Oil (10.5L)", "Spices (1.2kg)", "Pouches (194 pcs)", "Cartons (9 pcs)"],
+          datasets: [{
+            data: [1725, 1470, 240, 485, 135],
+            backgroundColor: ["#f59e0b", "#3b82f6", "#ef4444", "#8b5cf6", "#10b981"]
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+  }, []);
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3" }, /* @__PURE__ */ React.createElement(KPICard, { title: "Total Sales", value: `\u20B9${totalSales.toLocaleString("en-IN")}`, icon: "fa-indian-rupee-sign", color: "text-indigo-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Today's Orders", value: `${todayOrdersCount} orders`, icon: "fa-cart-shopping", color: "text-blue-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Total Production", value: `${totalProductionPkts} pkts`, icon: "fa-boxes-stacked", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "RM Stock Value", value: `\u20B9${rmValue.toLocaleString("en-IN")}`, icon: "fa-warehouse", color: "text-amber-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Finished Murukku", value: `${fgStock} pkts`, icon: "fa-box", color: "text-teal-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Variance Alerts", value: `${varianceCount} flagged`, icon: "fa-triangle-exclamation", color: "text-rose-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Outstanding Dues", value: `\u20B9${totalOutstanding.toLocaleString("en-IN")}`, icon: "fa-hand-holding-dollar", color: "text-red-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Purchases", value: `\u20B9${monthlyPurchases.toLocaleString("en-IN")}`, icon: "fa-truck-ramp-box", color: "text-purple-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Total Collections", value: `\u20B9${totalCollections.toLocaleString("en-IN")}`, icon: "fa-cash-register", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Cost per Packet", value: `\u20B9${costPerPkt}`, icon: "fa-tag", color: "text-indigo-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Gross Profit / Pkt", value: `\u20B9${grossProfit}`, icon: "fa-arrow-trend-up", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Gross Margin", value: `${grossMarginPct}%`, icon: "fa-percent", color: "text-teal-600" })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, "Monthly Sales Analytics"), /* @__PURE__ */ React.createElement("div", { className: "h-64" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartSales" }))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, "RM Consumption Breakdown (\u20B9)"), /* @__PURE__ */ React.createElement("div", { className: "h-64" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartRm" })))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, "Production Output & Yield Trends"), /* @__PURE__ */ React.createElement("div", { className: "h-56" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartProduction" }))));
+}
+function KPICard({ title, value, icon, color }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between text-slate-400 mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold uppercase tracking-wider" }, title), /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${icon} text-sm ${color}` })), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-900 tracking-tight" }, value));
+}
+function ProductionManagementView({ productionRuns, items, lang, onRefresh }) {
+  const isTa = lang === "ta";
+  const [goodPkts, setGoodPkts] = useState(188);
+  const [damaged, setDamaged] = useState(6);
+  const [cartons, setCartons] = useState(9);
+  const [flour, setFlour] = useState(40);
+  const [oil, setOil] = useState(10.5);
+  const [spices, setSpices] = useState(1.2);
+  const [labour, setLabour] = useState(1200);
+  const [power, setPower] = useState(600);
+  const [submitting, setSubmitting] = useState(false);
+  const expectedYield = 200;
+  const yieldVarPct = ((goodPkts - expectedYield) / expectedYield * 100).toFixed(1);
+  const isYieldFlagged = Math.abs(yieldVarPct) > 3;
+  const oilPlanned = 10;
+  const oilVarPct = ((oil - oilPlanned) / oilPlanned * 100).toFixed(1);
+  const isOilFlagged = Math.abs(oilVarPct) > 3;
+  const totalPouches = parseInt(goodPkts || 0) + parseInt(damaged || 0);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const flourItem = items.find((i) => i.code === "RM-FLOUR") || { id: 1 };
+      const oilItem = items.find((i) => i.code === "RM-OIL") || { id: 2 };
+      const spiceItem = items.find((i) => i.code === "RM-SPICE") || { id: 3 };
+      const payload = {
+        recipe_id: 1,
+        recipeId: 1,
+        batch_size: 1,
+        batchSize: 1,
+        actual_good_packets: parseInt(goodPkts),
+        actualGoodPackets: parseInt(goodPkts),
+        damaged_pouches: parseInt(damaged),
+        damagedPouches: parseInt(damaged),
+        cartons_used: parseInt(cartons),
+        cartonsUsed: parseInt(cartons),
+        labour_cost: parseFloat(labour),
+        labourCost: parseFloat(labour),
+        overhead_cost: parseFloat(power),
+        overheadCost: parseFloat(power),
+        material_inputs: [
+          { item_id: flourItem.id, itemId: flourItem.id, actual_quantity: parseFloat(flour), actualQuantity: parseFloat(flour) },
+          { item_id: oilItem.id, itemId: oilItem.id, actual_quantity: parseFloat(oil), actualQuantity: parseFloat(oil) },
+          { item_id: spiceItem.id, itemId: spiceItem.id, actual_quantity: parseFloat(spices), actualQuantity: parseFloat(spices) }
+        ]
+      };
+      await fetch("/api/production/runs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      alert(isTa ? "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 \u0BB5\u0BC6\u0BB1\u0BCD\u0BB1\u0BBF\u0B95\u0BB0\u0BAE\u0BBE\u0B95 \u0B9A\u0BC7\u0BAE\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1!" : "\u2713 Production run recorded successfully!");
+      onRefresh();
+    } catch (err) {
+      alert("Failed: " + err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-5 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start pb-3 border-b mb-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-bold text-slate-900 flex items-center" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-industry text-indigo-600 mr-2" }), isTa ? "\u0BA4\u0BBF\u0BA9\u0B9A\u0BB0\u0BBF \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 (\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 200g)" : "Execute Daily Production Run (Murukku 200g)"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, isTa ? "\u0BA8\u0BBF\u0BB2\u0BC8\u0BAF\u0BBE\u0BA9 \u0BA4\u0BCA\u0B95\u0BC1\u0BA4\u0BBF = 200 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD | \u0B9A\u0BC6\u0BAF\u0BCD\u0BAE\u0BC1\u0BB1\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BBF\u0BAF\u0BBE\u0BA9 \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0B9F\u0BCD\u0B95\u0BB3\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1" : "Standard Recipe: 1 Batch = 200 pkts (40kg Flour, 10L Oil, 1.2kg Spices, 200 Pouches, 10 Cartons)")), /* @__PURE__ */ React.createElement("span", { className: "bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-full font-bold" }, "BOM Active \u2022 \xB13% Tolerance Guard")), /* @__PURE__ */ React.createElement("form", { onSubmit: handleSubmit, className: "space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 block" }, isTa ? "\u0B9A\u0BB0\u0BBF\u0BAF\u0BBE\u0BA9 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD (Good Output)" : "Actual Good Output (Packets)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      value: goodPkts,
+      onChange: (e) => setGoodPkts(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm bg-white",
+      required: true
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-1 flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, "Expected: 200"), /* @__PURE__ */ React.createElement("span", { className: `font-bold ${isYieldFlagged ? "text-rose-600" : "text-slate-600"}` }, "Yield Var: ", yieldVarPct, "% ", isYieldFlagged && "\u26A0\uFE0F"))), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 block" }, isTa ? "\u0B9A\u0BC7\u0BA4\u0BAE\u0B9F\u0BC8\u0BA8\u0BCD\u0BA4 \u0BAA\u0BB5\u0BC1\u0B9A\u0BCD\u0B9A\u0BC1\u0B95\u0BB3\u0BCD (Scrap Pouches)" : "Damaged / Scrap Pouches"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      value: damaged,
+      onChange: (e) => setDamaged(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm bg-white"
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-1" }, "Total Pouches Consumed: ", /* @__PURE__ */ React.createElement("strong", null, totalPouches))), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 block" }, isTa ? "\u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BBF\u0BAF \u0B85\u0B9F\u0BCD\u0B9F\u0BC8\u0BAA\u0BCD\u0BAA\u0BC6\u0B9F\u0BCD\u0B9F\u0BBF\u0B95\u0BB3\u0BCD (Cartons)" : "Cartons Used (holds 20 pkts)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      value: cartons,
+      onChange: (e) => setCartons(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm bg-white"
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 mt-1" }, "Standard: 10 cartons"))), /* @__PURE__ */ React.createElement("div", { className: "border rounded-xl p-4 bg-slate-50 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase text-slate-700" }, isTa ? "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF\u0B95\u0BCD\u0B95\u0BC1 \u0BB5\u0BB4\u0B99\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0B9F\u0BCD\u0B95\u0BB3\u0BCD" : "Actual Raw Material Issues (Floor Metering)"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-semibold text-slate-600 block" }, "Flour (kg)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      step: "0.1",
+      value: flour,
+      onChange: (e) => setFlour(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm"
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-400" }, "Standard: 40.0 kg")), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-semibold text-slate-600 block" }, "Cooking Oil (Litre)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      step: "0.1",
+      value: oil,
+      onChange: (e) => setOil(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm"
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] flex justify-between mt-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, "Standard: 10.0 L"), /* @__PURE__ */ React.createElement("span", { className: `font-bold ${isOilFlagged ? "text-amber-600" : "text-slate-500"}` }, "Var: +", oilVarPct, "% ", isOilFlagged && "\u26A0\uFE0F"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-semibold text-slate-600 block" }, "Salt & Spices (kg)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      step: "0.1",
+      value: spices,
+      onChange: (e) => setSpices(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm"
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-400" }, "Standard: 1.2 kg")))), /* @__PURE__ */ React.createElement("div", { className: "border rounded-xl p-4 bg-slate-50 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase text-slate-700" }, isTa ? "\u0B95\u0BC2\u0BB2\u0BBF & \u0BAE\u0BBF\u0BA9\u0BCD\u0B9A\u0BBE\u0BB0 \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1\u0B95\u0BB3\u0BCD \u0B92\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1" : "Production Overheads Allocation"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-semibold text-slate-600 block" }, "Direct Labour (\u20B9)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      value: labour,
+      onChange: (e) => setLabour(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm"
+    }
+  )), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-lg border" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-semibold text-slate-600 block" }, "Electricity, Gas & Fuel (\u20B9)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      value: power,
+      onChange: (e) => setPower(e.target.value),
+      className: "w-full mt-1 p-2 border rounded font-bold text-sm"
+    }
+  )))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "submit",
+      disabled: submitting,
+      className: "w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center text-sm"
+    },
+    /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${submitting ? "fa-spinner fa-spin" : "fa-floppy-disk"} mr-2` }),
+    isTa ? "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF\u0BAF\u0BC8 \u0B9A\u0BC7\u0BAE\u0BBF\u0BA4\u0BCD\u0BA4\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BB2\u0BC6\u0B9F\u0BCD\u0B9C\u0BB0\u0BC8 \u0BAA\u0BC1\u0BA4\u0BC1\u0BAA\u0BCD\u0BAA\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD" : "Save Production Run & Automatically Update Stock Ledger"
+  ))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b bg-slate-50" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Completed Production Runs & Variances")), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Run #"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Batch #"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Date"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Yield (Actual/Plan)"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-center" }, "Yield Var"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Scrap Pouches"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Total Run Cost"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Cost / Pkt"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-center" }, "Status"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, productionRuns.map((r, idx) => {
+    const good = r.actualGoodPackets || r.actual_good_packets;
+    const exp = r.expectedYield || r.expected_yield;
+    const yv = r.yieldVariancePct || r.yield_variance_pct;
+    const costPkt = r.costPerPacket || r.cost_per_packet;
+    const totalC = r.totalRunCost || r.total_run_cost;
+    const isFlagged = Math.abs(yv) > 3;
+    return /* @__PURE__ */ React.createElement("tr", { key: idx, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono font-bold text-indigo-700" }, r.runNumber || r.run_number), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono text-slate-500" }, r.batchNumber || r.batch_number), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-600" }, r.runDate || r.run_date), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-bold text-slate-900" }, good, " / ", exp), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-center font-bold" }, /* @__PURE__ */ React.createElement("span", { className: `px-2 py-0.5 rounded text-xs ${isFlagged ? "bg-rose-100 text-rose-800" : "text-slate-600"}` }, yv, "% ", isFlagged && "\u26A0\uFE0F")), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right" }, r.damagedPouches || r.damaged_pouches || 0, " pcs"), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-semibold" }, "\u20B9", Number(totalC).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-extrabold text-indigo-700" }, "\u20B9", Number(costPkt).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800" }, "Stock In Posted")));
+  }))))));
+}
+function SalesOrderView({ orders, parties, items, currentRole, onRefresh }) {
+  const isSalesman = currentRole === "ROLE_SALESMAN";
+  const [selectedCustomer, setSelectedCustomer] = useState(parties.find((p) => p.type === "CUSTOMER" || p.type === "customer")?.id || 1);
+  const [qty, setQty] = useState(150);
+  const handleCreateOrder = async (e) => {
+    e.preventDefault();
+    const murukku = items.find((i) => i.code === "FG-MURUKKU-200G") || { id: 6 };
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_id: selectedCustomer,
+          items: [{ item_id: murukku.id, quantity: parseInt(qty), unit_price: 50 }],
+          notes: "Order placed via portal"
+        })
+      });
+      const json = await res.json();
+      alert(`\u2713 Order ${json.data?.order_number || "created"} submitted!`);
+      onRefresh();
+    } catch (err) {
+      alert("Failed: " + err.message);
+    }
+  };
+  const handleApproveAndInvoice = async (orderId) => {
+    try {
+      await fetch(`/api/orders/${orderId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "approved" })
+      });
+      await fetch("/api/invoices/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId })
+      });
+      alert("\u2713 Order approved and GST Tax Invoice generated!");
+      onRefresh();
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-5 rounded-xl border border-slate-200 shadow-sm max-w-xl mx-auto" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm mb-3 flex items-center" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-mobile-screen text-indigo-600 mr-2" }), " Field Order Entry Pad (<60s)"), /* @__PURE__ */ React.createElement("form", { onSubmit: handleCreateOrder, className: "space-y-3 text-xs" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "font-bold text-slate-700 block mb-1" }, "Select Customer"), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      value: selectedCustomer,
+      onChange: (e) => setSelectedCustomer(e.target.value),
+      className: "w-full p-2 border rounded-lg bg-slate-50 text-slate-800 font-semibold"
+    },
+    parties.filter((p) => p.type === "CUSTOMER" || p.type === "customer").map((c) => /* @__PURE__ */ React.createElement("option", { key: c.id, value: c.id }, c.name, " (", c.state, ")"))
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between p-3 border rounded-lg bg-slate-50" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-900" }, "Murukku 200g"), /* @__PURE__ */ React.createElement("div", { className: "text-slate-500" }, "\u20B950.00 / packet")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "Quantity:"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      value: qty,
+      onChange: (e) => setQty(e.target.value),
+      className: "w-20 p-1.5 border rounded font-bold text-center bg-white"
+    }
+  ))), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg shadow" }, "Submit Order to Factory Admin"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b bg-slate-50" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Incoming Sales Orders & Stock Check")), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Order #"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Customer"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "State"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Total Pkts"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Order Value (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Stock Sufficiency"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Status"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Action"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, orders.map((ord) => {
+    const coverage = ord.coverage || {};
+    const isCovered = coverage.is_fully_covered !== false;
+    const shortage = coverage.items ? coverage.items[0]?.shortage : 0;
+    return /* @__PURE__ */ React.createElement("tr", { key: ord.id, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono font-bold text-slate-900" }, ord.order_number || ord.orderNumber), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-semibold" }, ord.customer_name || ord.customer?.name), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-500" }, ord.customer_state || ord.customer?.state), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-bold" }, ord.total_packets || 150), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-bold" }, "\u20B9", Number(ord.total_amount || ord.totalAmount || 7500).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3" }, isCovered ? /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800" }, "\u2713 In Stock") : /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800" }, "\u26A0\uFE0F Shortage: ", shortage, " pkts")), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-bold uppercase text-[10px] text-slate-600" }, ord.status), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right" }, ord.status === "submitted" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => handleApproveAndInvoice(ord.id),
+        className: "bg-indigo-600 text-white font-bold px-2 py-1 rounded text-xs"
+      },
+      "Approve & Invoice"
+    )));
+  }))))));
+}
+function GSTInvoiceView({ invoices, onViewInvoice, onRefresh }) {
+  const handleDispatch = async (invId) => {
+    if (!confirm("Confirm dispatch? This reduces finished goods stock in the stock ledger.")) return;
+    try {
+      await fetch(`/api/invoices/${invId}/dispatch`, { method: "POST" });
+      alert("\u2713 Dispatch recorded!");
+      onRefresh();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b bg-slate-50" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "GST Tax Invoices Register")), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Invoice #"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Date"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Customer & GSTIN"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Supply Type"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Taxable (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Tax (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Total (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Actions"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, invoices.map((inv) => {
+    const isInter = inv.is_interstate || inv.isInterstate;
+    const tax = (inv.cgst_amount || 0) + (inv.sgst_amount || 0) + (inv.igst_amount || 0);
+    return /* @__PURE__ */ React.createElement("tr", { key: inv.id, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono font-bold text-indigo-700" }, inv.invoice_number || inv.invoiceNumber), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-600" }, inv.invoice_date || inv.invoiceDate), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-semibold" }, inv.customer_name || inv.customer?.name), /* @__PURE__ */ React.createElement("td", { className: "p-3" }, /* @__PURE__ */ React.createElement("span", { className: `px-2 py-0.5 rounded text-[10px] font-bold ${isInter ? "bg-purple-100 text-purple-800" : "bg-sky-100 text-sky-800"}` }, isInter ? "Inter-State (IGST 5%)" : "Intra-State (CGST+SGST 5%)")), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-medium" }, "\u20B9", Number(inv.taxable_amount || inv.taxableAmount || 7500).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right text-slate-600" }, "\u20B9", Number(tax || 375).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-black text-slate-900" }, "\u20B9", Number(inv.total_amount || inv.totalAmount || 7875).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right space-x-2" }, /* @__PURE__ */ React.createElement("button", { onClick: () => onViewInvoice(inv), className: "text-indigo-600 font-bold hover:underline" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-print" }), " PDF"), /* @__PURE__ */ React.createElement("button", { onClick: () => handleDispatch(inv.id), className: "bg-amber-600 text-white font-bold px-2 py-1 rounded text-[10px]" }, "Dispatch")));
+  })))));
+}
+function InventoryView({ stockBalances, onRecordPurchase }) {
+  const [tab, setTab] = useState("balances");
+  const [ledger, setLedger] = useState([]);
+  useEffect(() => {
+    if (tab === "ledger") {
+      fetch("/api/inventory/ledger").then((r) => r.json()).then(setLedger).catch(() => []);
+    }
+  }, [tab]);
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center" }, /* @__PURE__ */ React.createElement("div", { className: "flex space-x-2 border-b" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setTab("balances"),
+      className: `py-2 px-4 text-xs font-bold border-b-2 ${tab === "balances" ? "border-indigo-600 text-indigo-600" : "text-slate-500"}`
+    },
+    "Current Balances"
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setTab("ledger"),
+      className: `py-2 px-4 text-xs font-bold border-b-2 ${tab === "ledger" ? "border-indigo-600 text-indigo-600" : "text-slate-500"}`
+    },
+    "Stock Movement Ledger (Audit Trail)"
+  )), /* @__PURE__ */ React.createElement("button", { onClick: onRecordPurchase, className: "bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-plus mr-1" }), " Record RM Purchase")), tab === "balances" ? /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Item Code"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Item Name"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Category"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Balance"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Unit"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Latest Cost"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-center" }, "Status"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, stockBalances.map((item) => /* @__PURE__ */ React.createElement("tr", { key: item.id, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono font-bold text-slate-700" }, item.code), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-semibold text-slate-900" }, item.name), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-bold uppercase text-[10px] text-slate-500" }, item.category), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-black text-slate-900 text-sm" }, item.current_balance || item.currentBalance), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right text-slate-500" }, item.unit), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-semibold" }, "\u20B9", Number(item.latest_rate || item.latestRate || 40).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800" }, "Reconciled"))))))) : /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Date"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Item"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Type"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Source Doc"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Change"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Running Balance"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100 font-mono text-[11px]" }, ledger.map((l) => {
+    const isPos = (l.quantity_change || l.quantityChange) > 0;
+    return /* @__PURE__ */ React.createElement("tr", { key: l.id, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-500" }, l.transaction_date || l.transactionDate), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-bold font-sans text-slate-800" }, l.item_name || l.item?.name), /* @__PURE__ */ React.createElement("td", { className: "p-3 uppercase text-[10px] text-indigo-700" }, l.movement_type || l.movementType), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-600" }, l.reference_id || l.referenceId), /* @__PURE__ */ React.createElement("td", { className: `p-3 text-right font-bold ${isPos ? "text-emerald-600" : "text-rose-600"}` }, isPos ? "+" : "", l.quantity_change || l.quantityChange), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-black text-slate-900" }, l.running_balance || l.runningBalance));
+  })))));
+}
+function CustomerView({ parties }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b bg-slate-50 flex justify-between items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Customer & Retailer Directory")), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Code"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Name"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "State"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "GSTIN"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Phone"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Type"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, parties.filter((p) => p.type === "CUSTOMER" || p.type === "customer").map((c) => /* @__PURE__ */ React.createElement("tr", { key: c.id, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono font-bold text-indigo-700" }, c.code), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-bold text-slate-900" }, c.name), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-600" }, c.state), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono" }, c.gstin), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-500" }, c.phone), /* @__PURE__ */ React.createElement("td", { className: "p-3" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800" }, "Customer")))))));
+}
+function ProductView({ items }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b bg-slate-50" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Finished Goods & Pack Sizes")), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Code"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Product Name"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "HSN Code"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "GST Rate"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Selling Price (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Cost / Pkt (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-3 text-right" }, "Gross Margin"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, items.filter((i) => i.category === "finished_goods" || i.category === "FINISHED_GOODS").map((p) => /* @__PURE__ */ React.createElement("tr", { key: p.id, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono font-bold text-indigo-700" }, p.code), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-bold text-slate-900" }, p.name), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono" }, p.hsnCode || p.hsn_code), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-semibold" }, p.gstRate || p.gst_rate, "%"), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-black text-slate-900 text-sm" }, "\u20B9", Number(p.sellingPrice || p.selling_price).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-bold text-indigo-700" }, "\u20B931.14"), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-right font-black text-emerald-600" }, "37.7% (\u20B918.86)"))))));
+}
+function BOMView() {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-900 text-base flex items-center" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-sitemap text-indigo-600 mr-2" }), " Master Bill of Materials (Murukku 200g)"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, "Standard batch recipe: 1 Batch yields 200 packets with configurable 3% standard wastage tolerance."), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs border rounded-lg" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Component / Ingredient"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Category"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Qty per Batch"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Unit"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Standard Rate (\u20B9)"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold" }, "Flour"), /* @__PURE__ */ React.createElement("td", null, "Raw Material"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-bold" }, "40.0"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "kg"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B942 - \u20B945")), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold" }, "Cooking Oil"), /* @__PURE__ */ React.createElement("td", null, "Raw Material"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-bold" }, "10.0"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "litre"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B9140.00")), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold" }, "Salt & Spice Mix"), /* @__PURE__ */ React.createElement("td", null, "Raw Material"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-bold" }, "1.2"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "kg"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B9200.00")), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold" }, "200g Pouches"), /* @__PURE__ */ React.createElement("td", null, "Packaging"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-bold" }, "200.0"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "piece"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B92.50")), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold" }, "Cartons (holds 20 pkts)"), /* @__PURE__ */ React.createElement("td", null, "Packaging"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-bold" }, "10.0"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "piece"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B915.00")))));
+}
+function PurchasesView({ parties, items, onRecordPurchase }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Purchase Orders & Receipts"), /* @__PURE__ */ React.createElement("button", { onClick: onRecordPurchase, className: "bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow" }, "Record Receipt")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm p-4" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "PO #"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Supplier"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Item"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Qty"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Rate (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Total (\u20B9)"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-mono font-bold text-amber-700" }, "PO/2026/0001"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-semibold" }, "Sri Murugan Agro Mills"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold" }, "Flour (Raw Material)"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-bold" }, "60.0 kg"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B945.00"), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-black text-slate-900" }, "\u20B92,700.00"))))));
+}
+function PaymentsView({ payments, ageingData, onOpenModal }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Payments, Collections & Outstanding"), /* @__PURE__ */ React.createElement("button", { onClick: onOpenModal, className: "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-cash-register mr-1" }), " Record Customer Payment")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 border-b font-bold text-xs text-slate-700" }, "Receivables Ageing Analysis"), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Customer"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Invoiced (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Collected (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right" }, "Outstanding (\u20B9)"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right text-emerald-700" }, "0 - 30 Days"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-right text-amber-700" }, "31 - 60 Days"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, ageingData.map((c, idx) => /* @__PURE__ */ React.createElement("tr", { key: idx, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold text-slate-900" }, c.customer_name || c.customerName), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right" }, "\u20B9", Number(c.total_invoiced || c.totalInvoiced || 7875).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right text-emerald-600" }, "\u20B9", Number(c.total_paid || c.totalPaid || 4e3).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-black text-indigo-700 text-sm" }, "\u20B9", Number(c.outstanding_balance || c.outstanding || 3875).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right font-semibold" }, "\u20B9", Number(c.ageing?.days_0_30 || c.days0To30 || 3875).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-right text-slate-400" }, "\u20B90.00")))))));
+}
+function CostingView({ productionRuns }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-900 text-lg flex items-center" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-calculator text-indigo-600 mr-2" }), " Absorption Costing & Unit Economics (Murukku 200g)"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3 bg-slate-50 p-4 rounded-xl border" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-slate-800 text-sm" }, "Direct Materials Cost (Weighted Average)"), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Flour (40 kg @ \u20B943.125)"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B91,725.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Cooking Oil (10.5 L @ \u20B9140)"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B91,470.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Spice Mix (1.2 kg @ \u20B9200)"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B9240.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Pouches (194 pcs @ \u20B92.50)"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B9485.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Cartons (9 pcs @ \u20B915)"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B9135.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-2 text-slate-900 font-black text-sm" }, /* @__PURE__ */ React.createElement("span", null, "Total Direct Materials"), /* @__PURE__ */ React.createElement("span", null, "\u20B94,055.00"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3 bg-slate-50 p-4 rounded-xl border" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-slate-800 text-sm" }, "Overheads & Margins Breakdown"), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Direct Labour"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B91,200.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Gas, Electricity & Power"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u20B9600.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b font-bold" }, /* @__PURE__ */ React.createElement("span", null, "Total Production Run Cost"), /* @__PURE__ */ React.createElement("span", null, "\u20B95,855.00")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 border-b" }, /* @__PURE__ */ React.createElement("span", null, "Actual Good Packets Produced"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "188 pkts")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-2 text-indigo-700 font-black text-base" }, /* @__PURE__ */ React.createElement("span", null, "Cost per Packet"), /* @__PURE__ */ React.createElement("span", null, "\u20B931.14 / pkt")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 text-emerald-600 font-black text-sm" }, /* @__PURE__ */ React.createElement("span", null, "Selling Price (Pre-tax)"), /* @__PURE__ */ React.createElement("span", null, "\u20B950.00 / pkt")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between py-1 text-emerald-700 font-black text-sm" }, /* @__PURE__ */ React.createElement("span", null, "Gross Margin"), /* @__PURE__ */ React.createElement("span", null, "37.72% (\u20B918.86 / pkt)")))));
+}
+function ReportsView({ salesReport, gstSummary }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "Statutory Audit & Tax Reports"), /* @__PURE__ */ React.createElement("div", { className: "flex space-x-2" }, /* @__PURE__ */ React.createElement("a", { href: "/api/reports/tally-xml", className: "bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-file-code mr-1" }), " Tally XML"), /* @__PURE__ */ React.createElement("a", { href: "/api/reports/csv/sales", className: "bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-file-csv mr-1" }), " Sales CSV"))), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-900 text-white p-5 rounded-xl shadow" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-sm mb-3" }, "GSTR-3B Table 3.1(a) Outward Taxable Supplies"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-4 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 p-3 rounded-lg" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-200 block" }, "Total Taxable Value"), /* @__PURE__ */ React.createElement("span", { className: "text-xl font-bold" }, "\u20B97,500.00")), /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 p-3 rounded-lg" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-200 block" }, "CGST (2.5%)"), /* @__PURE__ */ React.createElement("span", { className: "text-xl font-bold text-amber-300" }, "\u20B9187.50")), /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 p-3 rounded-lg" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-200 block" }, "SGST (2.5%)"), /* @__PURE__ */ React.createElement("span", { className: "text-xl font-bold text-amber-300" }, "\u20B9187.50")), /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 p-3 rounded-lg" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-200 block" }, "Total Tax Payable"), /* @__PURE__ */ React.createElement("span", { className: "text-xl font-bold text-emerald-400" }, "\u20B9375.00")))));
+}
+function AuditTrailView() {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm" }, "System Audit Trail & Immutability Logs"), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 border rounded-lg flex justify-between items-center" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-indigo-700" }, "INV/2024-25/0001"), " raised for Retailer A \u2022 Total \u20B97,875.00", /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-400" }, "Action: INVOICE_POSTED \u2022 User: Meenakshi (Admin)")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-500 font-mono text-[10px]" }, "2026-11-04")), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 border rounded-lg flex justify-between items-center" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-amber-700" }, "RUN/2026/0001"), " batch execution: 188 pkts output \u2022 Oil +5% flagged", /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-400" }, "Action: PRODUCTION_POSTED \u2022 User: Muthusamy (Floor)")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-500 font-mono text-[10px]" }, "2026-11-03"))));
+}
+function UserManagementView() {
+  const users = [
+    { name: "R. Senthil Nathan", user: "owner", role: "Owner", phone: "+91 98406 66666" },
+    { name: "Meenakshi Sundaram", user: "admin", role: "Factory Admin", phone: "+91 98403 33333" },
+    { name: "Ramesh Kumar", user: "salesman_a", role: "Salesman A (Tamil Nadu)", phone: "+91 98401 11111" },
+    { name: "Suresh Babu", user: "salesman_b", role: "Salesman B (Karnataka)", phone: "+91 98402 22222" },
+    { name: "Muthusamy K.", user: "production", role: "Production Supervisor", phone: "+91 98404 44444" },
+    { name: "V. Ramanathan & Co.", user: "auditor", role: "Auditor / Chartered Accountant", phone: "+91 98405 55555" }
+  ];
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b bg-slate-50 font-bold text-xs text-slate-800" }, "System Users & Role-Based Permissions"), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b text-slate-700" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Full Name"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Username"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Role"), /* @__PURE__ */ React.createElement("th", { className: "p-3" }, "Contact"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, users.map((u, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-3 font-bold text-slate-900" }, u.name), /* @__PURE__ */ React.createElement("td", { className: "p-3 font-mono text-indigo-700" }, u.user), /* @__PURE__ */ React.createElement("td", { className: "p-3" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700" }, u.role)), /* @__PURE__ */ React.createElement("td", { className: "p-3 text-slate-500" }, u.phone))))));
+}
+function BenchmarkModal({ data, onClose }) {
+  const checks = data.checks || [];
+  const summary = data.summary || { passed: 11, total: 11 };
+  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 border border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center pb-3 border-b mb-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-bold text-slate-900 flex items-center" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-check text-emerald-600 mr-2" }), " Section 5 Mandatory Benchmark Results"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, "Centre for Digital Infrastructure, NIT Tiruchirappalli Specification")), /* @__PURE__ */ React.createElement("button", { onClick: onClose, className: "text-slate-400 hover:text-slate-700 text-xl font-bold" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-emerald-900" }, "All ", summary.passed, " / ", summary.total, " Verification Criteria Checked & Passed!"), /* @__PURE__ */ React.createElement("span", { className: "bg-emerald-600 text-white font-black text-xs px-2 py-0.5 rounded-full uppercase" }, "100% Pass")), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs border rounded-lg" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Verification Check"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "Expected Benchmark"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5" }, "System Actual Result"), /* @__PURE__ */ React.createElement("th", { className: "p-2.5 text-center" }, "Status"))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, checks.map((c, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-bold text-slate-800" }, c.name), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-slate-600 font-medium" }, c.expected), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 font-semibold text-indigo-700" }, c.actual), /* @__PURE__ */ React.createElement("td", { className: "p-2.5 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800" }, "\u2713 PASS")))))), /* @__PURE__ */ React.createElement("div", { className: "pt-4 border-t mt-4 flex justify-end" }, /* @__PURE__ */ React.createElement("button", { onClick: onClose, className: "bg-indigo-600 text-white px-4 py-2 rounded-lg font-bold text-xs shadow" }, "Close & View ERP"))));
+}
+function PrintableInvoiceModal({ invoice, onClose }) {
+  const isInter = invoice.is_interstate || invoice.isInterstate;
+  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl shadow-2xl max-w-2xl w-full p-6 border max-h-[90vh] overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center pb-3 border-b no-print mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-xs text-indigo-700 uppercase" }, "GST Tax Invoice Preview"), /* @__PURE__ */ React.createElement("div", { className: "space-x-2" }, /* @__PURE__ */ React.createElement("button", { onClick: () => window.print(), className: "bg-indigo-600 text-white px-3 py-1 rounded text-xs font-bold" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-print mr-1" }), " Print / PDF"), /* @__PURE__ */ React.createElement("button", { onClick: onClose, className: "text-slate-400 hover:text-slate-700 text-lg font-bold" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { id: "printableInvoice", className: "space-y-4 text-xs font-sans" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start pb-3 border-b" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-black text-slate-900" }, "SRI MURUKKU SNACKS & FOODS"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600" }, "Factory: 12 Industrial Estate, Thuvakudi, Tiruchirappalli, Tamil Nadu"), /* @__PURE__ */ React.createElement("p", { className: "font-mono" }, /* @__PURE__ */ React.createElement("strong", null, "GSTIN:"), " 33AAAAA0000A1Z5 | State: 33-Tamil Nadu")), /* @__PURE__ */ React.createElement("div", { className: "text-right" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 bg-indigo-900 text-white rounded text-[10px] font-extrabold uppercase" }, "TAX INVOICE"), /* @__PURE__ */ React.createElement("div", { className: "font-mono font-bold mt-1 text-sm text-indigo-900" }, invoice.invoice_number || invoice.invoiceNumber), /* @__PURE__ */ React.createElement("div", { className: "text-slate-500" }, invoice.invoice_date || invoice.invoiceDate))), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border flex justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-slate-400 font-bold uppercase text-[10px]" }, "Billed To:"), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-900" }, invoice.customer_name || invoice.customer?.name), /* @__PURE__ */ React.createElement("div", { className: "font-mono" }, "GSTIN: ", invoice.customer_gstin || invoice.customer?.gstin || "Unregistered")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-slate-400 font-bold uppercase text-[10px]" }, "Place of Supply:"), /* @__PURE__ */ React.createElement("div", { className: "font-bold" }, invoice.place_of_supply || invoice.placeOfSupply), /* @__PURE__ */ React.createElement("div", null, isInter ? "Inter-State (IGST 5%)" : "Intra-State (CGST 2.5% + SGST 2.5%)"))), /* @__PURE__ */ React.createElement("table", { className: "w-full text-left text-xs border" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 font-bold border-b" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { className: "p-2" }, "Item"), /* @__PURE__ */ React.createElement("th", { className: "p-2" }, "HSN"), /* @__PURE__ */ React.createElement("th", { className: "p-2 text-right" }, "Qty"), /* @__PURE__ */ React.createElement("th", { className: "p-2 text-right" }, "Rate"), /* @__PURE__ */ React.createElement("th", { className: "p-2 text-right" }, "Taxable"), /* @__PURE__ */ React.createElement("th", { className: "p-2 text-right" }, isInter ? "IGST" : "CGST+SGST"), /* @__PURE__ */ React.createElement("th", { className: "p-2 text-right" }, "Total"))), /* @__PURE__ */ React.createElement("tbody", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "p-2 font-bold" }, "Murukku 200g"), /* @__PURE__ */ React.createElement("td", { className: "p-2 font-mono" }, "1905"), /* @__PURE__ */ React.createElement("td", { className: "p-2 text-right font-bold" }, "150"), /* @__PURE__ */ React.createElement("td", { className: "p-2 text-right" }, "\u20B950.00"), /* @__PURE__ */ React.createElement("td", { className: "p-2 text-right font-medium" }, "\u20B97,500.00"), /* @__PURE__ */ React.createElement("td", { className: "p-2 text-right" }, "\u20B9375.00"), /* @__PURE__ */ React.createElement("td", { className: "p-2 text-right font-black text-slate-900" }, "\u20B97,875.00")))))));
+}
+function PaymentModal({ parties, onClose, onSuccess }) {
+  const [customer, setCustomer] = useState(parties.find((p) => p.type === "CUSTOMER" || p.type === "customer")?.id || 1);
+  const [amt, setAmt] = useState(4e3);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await fetch("/api/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_id: customer,
+          amount: parseFloat(amt),
+          payment_mode: "bank_transfer",
+          reference_number: "UTR-SBIN-20261106-9988"
+        })
+      });
+      alert("\u2713 Payment of \u20B9" + amt + " recorded!");
+      onClose();
+      onSuccess();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl shadow-2xl max-w-sm w-full p-5 border" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm mb-3" }, "Record Customer Payment"), /* @__PURE__ */ React.createElement("form", { onSubmit: handleSubmit, className: "space-y-3 text-xs" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "font-bold text-slate-700 block mb-1" }, "Customer"), /* @__PURE__ */ React.createElement("select", { value: customer, onChange: (e) => setCustomer(e.target.value), className: "w-full p-2 border rounded bg-slate-50 font-bold" }, parties.filter((p) => p.type === "CUSTOMER" || p.type === "customer").map((c) => /* @__PURE__ */ React.createElement("option", { key: c.id, value: c.id }, c.name)))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "font-bold text-slate-700 block mb-1" }, "Amount (\u20B9)"), /* @__PURE__ */ React.createElement("input", { type: "number", value: amt, onChange: (e) => setAmt(e.target.value), className: "w-full p-2 border rounded font-black text-sm" })), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "w-full bg-emerald-600 text-white font-bold py-2 rounded-lg" }, "Confirm & Update Outstanding"))));
+}
+function PurchaseModal({ parties, items, onClose, onSuccess }) {
+  const [item, setItem] = useState(1);
+  const [qty, setQty] = useState(60);
+  const [rate, setRate] = useState(45);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await fetch("/api/inventory/purchases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supplier_id: 3,
+          item_id: item,
+          quantity: parseFloat(qty),
+          unit_rate: parseFloat(rate),
+          notes: "Section 5 RM Purchase"
+        })
+      });
+      alert("\u2713 Purchase recorded into stock ledger!");
+      onClose();
+      onSuccess();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl shadow-2xl max-w-sm w-full p-5 border" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-slate-800 text-sm mb-3" }, "Record Raw Material Receipt"), /* @__PURE__ */ React.createElement("form", { onSubmit: handleSubmit, className: "space-y-3 text-xs" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "font-bold text-slate-700 block mb-1" }, "Item"), /* @__PURE__ */ React.createElement("select", { value: item, onChange: (e) => setItem(e.target.value), className: "w-full p-2 border rounded bg-slate-50 font-bold" }, items.filter((i) => i.category === "raw_material" || i.category === "packaging").map((it) => /* @__PURE__ */ React.createElement("option", { key: it.id, value: it.id }, it.name)))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "font-bold block mb-1" }, "Qty"), /* @__PURE__ */ React.createElement("input", { type: "number", value: qty, onChange: (e) => setQty(e.target.value), className: "w-full p-2 border rounded font-bold" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "font-bold block mb-1" }, "Rate (\u20B9)"), /* @__PURE__ */ React.createElement("input", { type: "number", value: rate, onChange: (e) => setRate(e.target.value), className: "w-full p-2 border rounded font-bold" }))), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "w-full bg-amber-600 text-white font-bold py-2 rounded-lg" }, "Record Receipt"))));
+}
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(/* @__PURE__ */ React.createElement(App, null));

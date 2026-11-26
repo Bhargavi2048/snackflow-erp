@@ -163,7 +163,7 @@ function App() {
         <div className="flex h-screen overflow-hidden bg-slate-50 font-sans">
             {/* Sidebar Navigation */}
             <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-slate-900 text-slate-100 flex flex-col transition-all duration-300 z-30 shadow-xl border-r border-slate-800`}>
-                <!-- Brand Header -->
+                {/**/}
                 <div className="h-16 flex items-center px-4 bg-indigo-950 border-b border-indigo-900 justify-between">
                     <div className="flex items-center space-x-3 overflow-hidden">
                         <div className="w-10 h-10 min-w-[40px] rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-xl shadow">
@@ -181,7 +181,7 @@ function App() {
                     </button>
                 </div>
 
-                <!-- Navigation List -->
+                {/**/}
                 <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
                     {navItems.map(item => {
                         const active = currentModule === item.id;
@@ -208,7 +208,7 @@ function App() {
                     })}
                 </nav>
 
-                <!-- Active User Footer -->
+                {/**/}
                 {sidebarOpen && (
                     <div className="p-3 bg-slate-950/80 border-t border-slate-800 text-xs">
                         <div className="flex items-center space-x-2">
@@ -224,9 +224,9 @@ function App() {
                 )}
             </aside>
 
-            <!-- Main Content Container -->
+            {/**/}
             <div className="flex-1 flex flex-col h-screen overflow-hidden">
-                <!-- Topbar -->
+                {/**/}
                 <header className="h-16 bg-white border-b border-slate-200 shadow-sm flex items-center justify-between px-6 z-20">
                     <div className="flex items-center space-x-3">
                         <h1 className="text-xl font-bold text-slate-900 capitalize">
@@ -238,7 +238,7 @@ function App() {
                     </div>
 
                     <div className="flex items-center space-x-3">
-                        <!-- Benchmark Runner Button -->
+                        {/**/}
                         <button
                             onClick={handleRunBenchmark}
                             disabled={isBenchmarkLoading}
@@ -256,7 +256,7 @@ function App() {
                             <i className="fa-solid fa-rotate-left mr-1"></i> {t.resetData}
                         </button>
 
-                        <!-- Tamil Language Toggle -->
+                        {/**/}
                         <button
                             onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}
                             className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1.5 rounded-lg text-xs transition"
@@ -264,7 +264,7 @@ function App() {
                             {t.langToggle}
                         </button>
 
-                        <!-- Role Selector -->
+                        {/**/}
                         <div className="flex items-center bg-slate-100 border rounded-lg px-2.5 py-1 text-xs">
                             <i className="fa-solid fa-user-tag text-indigo-600 mr-2"></i>
                             <select
@@ -290,7 +290,7 @@ function App() {
                     </div>
                 </header>
 
-                <!-- Dynamic Module Content Area -->
+                {/**/}
                 <main className="flex-1 overflow-y-auto p-6 bg-slate-50">
                     {currentModule === 'dashboard' && (
                         <DashboardView
@@ -390,7 +390,7 @@ function App() {
                 </main>
             </div>
 
-            <!-- Benchmark Results Modal -->
+            {/**/}
             {benchmarkResult && (
                 <BenchmarkModal
                     data={benchmarkResult}
@@ -398,7 +398,7 @@ function App() {
                 />
             )}
 
-            <!-- Printable GST Tax Invoice Modal -->
+            {/**/}
             {activeInvoiceForPrint && (
                 <PrintableInvoiceModal
                     invoice={activeInvoiceForPrint}
@@ -406,7 +406,7 @@ function App() {
                 />
             )}
 
-            <!-- Record Payment Modal -->
+            {/**/}
             {paymentModalOpen && (
                 <PaymentModal
                     parties={parties}
@@ -415,7 +415,7 @@ function App() {
                 />
             )}
 
-            <!-- Record Purchase Modal -->
+            {/**/}
             {purchaseModalOpen && (
                 <PurchaseModal
                     parties={parties}
@@ -520,7 +520,7 @@ function DashboardView({ stockBalances, productionRuns, salesReport, ageingData,
 
     return (
         <div className="space-y-6">
-            <!-- 12 KPI Cards Grid -->
+            {/**/}
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
                 <KPICard title="Total Sales" value={`₹${totalSales.toLocaleString('en-IN')}`} icon="fa-indian-rupee-sign" color="text-indigo-600" />
                 <KPICard title="Today's Orders" value={`${todayOrdersCount} orders`} icon="fa-cart-shopping" color="text-blue-600" />
@@ -536,7 +536,7 @@ function DashboardView({ stockBalances, productionRuns, salesReport, ageingData,
                 <KPICard title="Gross Margin" value={`${grossMarginPct}%`} icon="fa-percent" color="text-teal-600" />
             </div>
 
-            <!-- Charts Section -->
+            {/**/}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2">
                     <h3 className="font-bold text-sm text-slate-800 mb-2">Monthly Sales Analytics</h3>
@@ -658,7 +658,7 @@ function ProductionManagementView({ productionRuns, items, lang, onRefresh }) {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <!-- Output and Scrap -->
+                    {/**/}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="bg-slate-50 p-3 rounded-lg border">
                             <label className="text-xs font-bold text-slate-700 block">
@@ -708,7 +708,7 @@ function ProductionManagementView({ productionRuns, items, lang, onRefresh }) {
                         </div>
                     </div>
 
-                    <!-- Material Inputs -->
+                    {/**/}
                     <div className="border rounded-xl p-4 bg-slate-50 space-y-3">
                         <div className="text-xs font-bold uppercase text-slate-700">
                             {isTa ? 'உற்பத்திக்கு வழங்கப்பட்ட மூலப்பொருட்கள்' : 'Actual Raw Material Issues (Floor Metering)'}
@@ -755,7 +755,7 @@ function ProductionManagementView({ productionRuns, items, lang, onRefresh }) {
                         </div>
                     </div>
 
-                    <!-- Overheads Allocation -->
+                    {/**/}
                     <div className="border rounded-xl p-4 bg-slate-50 space-y-3">
                         <div className="text-xs font-bold uppercase text-slate-700">
                             {isTa ? 'கூலி & மின்சார செலவுகள் ஒதுக்கீடு' : 'Production Overheads Allocation'}
@@ -793,7 +793,7 @@ function ProductionManagementView({ productionRuns, items, lang, onRefresh }) {
                 </form>
             </div>
 
-            <!-- Completed Production Runs Table -->
+            {/**/}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="p-4 border-b bg-slate-50">
                     <h3 className="font-bold text-slate-800 text-sm">Completed Production Runs & Variances</h3>
@@ -902,7 +902,7 @@ function SalesOrderView({ orders, parties, items, currentRole, onRefresh }) {
 
     return (
         <div className="space-y-6">
-            <!-- Order Creator Card -->
+            {/**/}
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm max-w-xl mx-auto">
                 <h3 className="font-bold text-slate-800 text-sm mb-3 flex items-center">
                     <i className="fa-solid fa-mobile-screen text-indigo-600 mr-2"></i> Field Order Entry Pad (&lt;60s)
@@ -941,7 +941,7 @@ function SalesOrderView({ orders, parties, items, currentRole, onRefresh }) {
                 </form>
             </div>
 
-            <!-- Orders Register Table -->
+            {/**/}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="p-4 border-b bg-slate-50">
                     <h3 className="font-bold text-slate-800 text-sm">Incoming Sales Orders & Stock Check</h3>
@@ -1330,7 +1330,7 @@ function PaymentsView({ payments, ageingData, onOpenModal }) {
                 </button>
             </div>
 
-            <!-- Ageing Breakdown -->
+            {/**/}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="p-3 bg-slate-50 border-b font-bold text-xs text-slate-700">Receivables Ageing Analysis</div>
                 <table className="w-full text-left text-xs">
@@ -1409,7 +1409,7 @@ function ReportsView({ salesReport, gstSummary }) {
                 </div>
             </div>
 
-            <!-- GSTR-3B Summary Card -->
+            {/**/}
             <div className="bg-indigo-900 text-white p-5 rounded-xl shadow">
                 <h4 className="font-bold text-sm mb-3">GSTR-3B Table 3.1(a) Outward Taxable Supplies</h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
