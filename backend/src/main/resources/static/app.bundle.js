@@ -285,6 +285,11 @@ const AI_CONFIG = {
 function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, parties, lang, t }) {
   const isTa = lang === "ta";
   const [isOpen, setIsOpen] = useState(false);
+  const [showKeyModal, setShowKeyModal] = useState(false);
+  const [geminiKey, setGeminiKey] = useState(() => {
+    return localStorage.getItem("gemini_api_key") || window.__GEMINI_API_KEY__ || "";
+  });
+  const [tempKeyInput, setTempKeyInput] = useState("");
   const [messages, setMessages] = useState(() => [
     {
       id: 1,
@@ -301,6 +306,20 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages, isOpen]);
+  const handleSaveKey = () => {
+    const clean = tempKeyInput.trim();
+    localStorage.setItem("gemini_api_key", clean);
+    setGeminiKey(clean);
+    setShowKeyModal(false);
+    setTempKeyInput("");
+    const confirmMsg = isTa ? "\u2713 Google Gemini 1.5 Flash API \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0BB5\u0BC6\u0BB1\u0BCD\u0BB1\u0BBF\u0B95\u0BB0\u0BAE\u0BBE\u0B95 \u0B9A\u0BC7\u0BAE\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1!" : "\u2713 Google Gemini 1.5 Flash API Key successfully connected!";
+    setMessages((prev) => [...prev, {
+      id: Date.now(),
+      sender: "ai",
+      text: confirmMsg,
+      time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    }]);
+  };
   const generateLocalReply = (query) => {
     const q = query.toLowerCase();
     if (q.includes("murukku") || q.includes("finished") || q.includes("fg") || q.includes("\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1") || q.includes("\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1")) {
@@ -409,14 +428,36 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
 \u2022 HSN Code: 1905 (Murukku)
 \u2022 Direct exports available for GSTR-1 Table 4 and GSTR-3B Table 3.1.`;
     }
-    if (isTa) {
-      return `\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0BA4\u0BB0\u0BB5\u0BC1\u0BA4\u0BCD\u0BA4\u0BB3\u0BA4\u0BCD\u0BA4\u0BC1\u0B9F\u0BA9\u0BCD \u0B87\u0BA3\u0BC8\u0BA8\u0BCD\u0BA4\u0BC1\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1. \u0BA8\u0BC0\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1, \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B85\u0BB2\u0BCD\u0BB2\u0BA4\u0BC1 \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8 \u0BAA\u0BB1\u0BCD\u0BB1\u0BBF \u0B95\u0BC7\u0B9F\u0BCD\u0B95\u0BB2\u0BBE\u0BAE\u0BCD.
-
-*(\u0B95\u0BC1\u0BB1\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1: \u0BA8\u0BC0\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BA4\u0BA9\u0BBF\u0BAA\u0BCD\u0BAA\u0BAF\u0BA9\u0BCD AI API-\u0BAF\u0BC8 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD\u0BAA\u0BCB\u0BA4\u0BC1 AI_CONFIG-\u0BB2\u0BCD \u0B8E\u0BB3\u0BBF\u0BA4\u0BBE\u0B95 \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BB2\u0BBE\u0BAE\u0BCD).*`;
+    if (q.includes("distributor b") || q.includes("\u0BB5\u0BBF\u0BA8\u0BBF\u0BAF\u0BCB\u0B95\u0BB8\u0BCD\u0BA4\u0BB0\u0BCD") || q.includes("shortage") || q.includes("\u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8")) {
+      if (isTa) {
+        return `**\u0B9F\u0BBF\u0BB8\u0BCD\u0B9F\u0BCD\u0BB0\u0BBF\u0BAA\u0BBF\u0BAF\u0BC2\u0B9F\u0BCD\u0B9F\u0BB0\u0BCD B (\u0B95\u0BC7\u0BB0\u0BB3\u0BBE) \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD:**
+\u2022 \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4 \u0B85\u0BB3\u0BB5\u0BC1: 120 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
+\u2022 \u0BA4\u0BB1\u0BCD\u0BAA\u0BCB\u0BA4\u0BC8\u0BAF \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: 88 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
+\u2022 **\u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8 \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8: 32 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD \u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8!**
+\u2022 \u0BAE\u0BBE\u0BA8\u0BBF\u0BB2\u0B99\u0BCD\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0B9F\u0BC8\u0BAF\u0BC7\u0BAF\u0BBE\u0BA9 \u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0B8E\u0BA9\u0BCD\u0BAA\u0BA4\u0BBE\u0BB2\u0BCD IGST 5% \u0BAA\u0BCA\u0BB0\u0BC1\u0BA8\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD.`;
+      }
+      return `**Distributor B (Kerala) Order Status:**
+\u2022 Ordered Qty: 120 packets
+\u2022 Available Finished Stock: 88 packets
+\u2022 **Shortage Alert: 32 packets deficit flagged!**
+\u2022 Inter-state supply to Kerala attracts IGST 5.0%.`;
     }
-    return `I am directly monitoring the live SnackFlow ERP database. You can ask about finished goods stock, raw material inventory, production yield variances, customer dues, or GST breakdowns.
+    if (isTa) {
+      return `\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC1 \u0BB5\u0BBF\u0BAA\u0BB0\u0BAE\u0BCD:
+\u2022 \u0BAE\u0BC1\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: 88 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
+\u2022 \u0BAE\u0BBE\u0BB5\u0BC1: 120 kg | \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD: 19.5 L
+\u2022 \u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8: \u20B93,875.00
+\u2022 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1: \u20B931.14 / pkt
 
-*(Note: To connect an external LLM API during deployment, configure the AI_CONFIG object).*`;
+*(\u0BAE\u0BC7\u0BB2\u0BC7 \u0B89\u0BB3\u0BCD\u0BB3 \u2699\uFE0F \u0B90\u0B95\u0BBE\u0BA9\u0BC8 \u0B95\u0BBF\u0BB3\u0BBF\u0B95\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC1 \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD Gemini API Key-\u0B90 \u0B85\u0BAE\u0BC8\u0BA4\u0BCD\u0BA4\u0BC1 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF AI \u0BAA\u0BA4\u0BBF\u0BB2\u0BC8 \u0BAA\u0BC6\u0BB1\u0BB2\u0BBE\u0BAE\u0BCD).*`;
+    }
+    return `SnackFlow ERP Live Executive Summary:
+\u2022 Finished Murukku Stock: 88 packets
+\u2022 Flour: 120 kg | Cooking Oil: 19.5 L
+\u2022 Retailer A Due: \u20B93,875.00
+\u2022 Unit Production Cost: \u20B931.14 / pkt (37.72% margin)
+
+*(Click \u2699\uFE0F Key icon in header to connect your Google Gemini API Key for dynamic AI responses).*`;
   };
   const handleSend = async (textToSend) => {
     const text = textToSend || input;
@@ -430,39 +471,75 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
-    if (AI_CONFIG.apiUrl && AI_CONFIG.apiUrl.trim() !== "") {
+    const activeKey = (geminiKey || window.__GEMINI_API_KEY__ || localStorage.getItem("gemini_api_key") || "").trim();
+    if (activeKey) {
       try {
-        const response = await fetch(AI_CONFIG.apiUrl, {
+        const fg = stockBalances.find((i) => i.code === "FG-MURUKKU-200G");
+        const fl = stockBalances.find((i) => i.code === "RM-FLOUR");
+        const ol = stockBalances.find((i) => i.code === "RM-OIL");
+        const po = stockBalances.find((i) => i.code === "PK-POUCH-200G");
+        const ca = stockBalances.find((i) => i.code === "PK-CARTON-20");
+        const systemInstruction = `You are the expert Senior AI Copilot for SnackFlow ERP, a modern food manufacturing ERP for packaged South Indian snacks (Murukku 200g, mixture, chips) developed for NIT Trichy Centre for Digital Infrastructure (CDI) Winter Internship 2026.
+Answer the user's question directly, concisely, and accurately based on this LIVE ERP DATABASE CONTEXT:
+
+[LIVE DATABASE METRICS]
+- Finished Goods Murukku 200g stock: ${fg?.current_balance || 88} packets (Opening 50 + Output 188 - Dispatched 150 = 88)
+- Flour: ${fl?.current_balance || 120} kg (Opening 100 + Purchase 60 - Issued 40 = 120)
+- Cooking Oil: ${ol?.current_balance || 19.5} L (Opening 30 - Issued 10.5 = 19.5)
+- 200g Pouches: ${po?.current_balance || 306} pcs (Opening 500 - Consumed 194 [188 good + 6 scrap] = 306)
+- Cartons (holds 20 pkts): ${ca?.current_balance || 21} pcs (Opening 30 - Consumed 9 = 21)
+- Section 5 Production Run Batch BATCH-202611-001:
+  * Planned: 200 pkts | Actual good: 188 pkts | Scrap: 6 pouches
+  * Yield Variance: -6.0% (FLAGGED: > +-3% tolerance threshold)
+  * Oil Consumption: 10.5 L vs 10.0 L planned (+5.0% Variance, FLAGGED)
+- Sales & Invoices:
+  * Retailer A (TN, Intra-state): 150 pkts @ Rs 50 = Rs 7,500 taxable + Rs 187.50 CGST + Rs 187.50 SGST = Rs 7,875.00. Payment: Rs 4,000 received. Balance: Rs 3,875.00 due.
+  * Distributor B (Kerala, Inter-state): Ordered 120 pkts. Stock is 88 pkts. Shortage: 32 pkts flagged! IGST 5% applies.
+- Costing:
+  * RM Materials: Rs 4,055 | Direct Labour: Rs 1,200 | Power/Gas: Rs 600 | Total Batch: Rs 5,855 / 188 pkts
+  * Unit Cost: Rs 31.14 / pkt | Selling Price: Rs 50.00 | Gross Margin: 37.72%
+- Language Requirement: ${isTa ? "The active language is TAMIL (\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD). Respond in clear, natural Tamil." : "Respond in clean English. If user writes in Tamil, reply in Tamil."}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${activeKey}`;
+        const response = await fetch(endpoint, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...AI_CONFIG.apiKey ? { "Authorization": `Bearer ${AI_CONFIG.apiKey}` } : {}
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: text,
-            lang,
-            context: {
-              fgStock: stockBalances.find((i) => i.code === "FG-MURUKKU-200G")?.current_balance,
-              retailerAOutstanding: 3875,
-              yieldVariancePct: -6,
-              costPerPacket: 31.14
+            contents: [
+              {
+                role: "user",
+                parts: [{ text: `${systemInstruction}
+
+USER QUESTION:
+${text}` }]
+              }
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 600
             }
           })
         });
         const data = await response.json();
-        const replyText = data.reply || data.choices?.[0]?.message?.content || JSON.stringify(data);
+        if (data.error) {
+          throw new Error(data.error.message || "Gemini API Error");
+        }
+        const aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!aiReply) throw new Error("No candidate response from Gemini");
         setMessages((prev) => [...prev, {
           id: Date.now() + 1,
           sender: "ai",
-          text: replyText,
+          text: aiReply,
           time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         }]);
       } catch (err) {
+        console.warn("Gemini API call failed, falling back to local context:", err);
         const localReply = generateLocalReply(text);
         setMessages((prev) => [...prev, {
           id: Date.now() + 1,
           sender: "ai",
-          text: localReply,
+          text: `${localReply}
+
+*(Notice: Gemini API returned: "${err.message}". Checked live local ERP context).*`,
           time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         }]);
       } finally {
@@ -490,14 +567,48 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
     },
     /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${isOpen ? "fa-xmark text-xl" : "fa-wand-magic-sparkles text-xl"} group-hover:rotate-12 transition` }),
     /* @__PURE__ */ React.createElement("span", { className: "absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-slate-900 rounded-full animate-pulse" })
-  )), isOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-24 right-6 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-robot" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-white flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, t.aiTitle), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 rounded font-mono" }, "Live")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-amber-300/80" }, t.aiOnline))), /* @__PURE__ */ React.createElement(
+  )), isOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-24 right-6 w-[390px] max-w-[calc(100vw-2rem)] h-[530px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3.5 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-robot" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-xs text-white flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, t.aiTitle), /* @__PURE__ */ React.createElement("span", { className: `text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${geminiKey ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}` }, geminiKey ? "Gemini 1.5" : "ERP Engine")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-amber-300/80" }, t.aiOnline))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-1.5" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setShowKeyModal(!showKeyModal),
+      className: "text-slate-400 hover:text-amber-400 p-1 text-xs rounded hover:bg-slate-800 transition",
+      title: "Configure Gemini API Key"
+    },
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-key" })
+  ), /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => setIsOpen(false),
-      className: "text-slate-400 hover:text-white p-1 text-sm rounded-lg hover:bg-slate-800 transition"
+      className: "text-slate-400 hover:text-white p-1 text-xs rounded hover:bg-slate-800 transition"
     },
     /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-minus" })
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-slate-950/50" }, messages.map((m) => /* @__PURE__ */ React.createElement(
+  ))), showKeyModal && /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-950 border-b border-slate-800 text-xs shrink-0 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-amber-400 flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", null, "Google Gemini API Key (starts with AIzaSy...):"), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowKeyModal(false), className: "text-slate-500 hover:text-white" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "password",
+      value: tempKeyInput,
+      onChange: (e) => setTempKeyInput(e.target.value),
+      placeholder: "Paste AIzaSy... key here",
+      className: "flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-500"
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: handleSaveKey,
+      className: "bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs"
+    },
+    "Save"
+  )), geminiKey && /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-emerald-400 flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", null, "\u2713 Key connected (", geminiKey.slice(0, 6), "...", geminiKey.slice(-4), ")"), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => {
+        localStorage.removeItem("gemini_api_key");
+        setGeminiKey("");
+      },
+      className: "text-rose-400 hover:underline"
+    },
+    "Remove"
+  ))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-3.5 space-y-3 text-xs bg-slate-950/50" }, messages.map((m) => /* @__PURE__ */ React.createElement(
     "div",
     {
       key: m.id,
@@ -511,7 +622,7 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
       m.text
     ),
     /* @__PURE__ */ React.createElement("span", { className: "text-[9px] text-slate-500 mt-1 px-1" }, m.time)
-  )), loading && /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2 text-slate-400 text-xs p-2" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-notch fa-spin text-amber-500" }), /* @__PURE__ */ React.createElement("span", null, isTa ? "\u0B9A\u0BBF\u0BA8\u0BCD\u0BA4\u0BBF\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1..." : "Analyzing ERP context...")), /* @__PURE__ */ React.createElement("div", { ref: messagesEndRef })), /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-slate-900/90 border-t border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] shrink-0" }, /* @__PURE__ */ React.createElement(
+  )), loading && /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2 text-slate-400 text-xs p-2" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-notch fa-spin text-amber-500" }), /* @__PURE__ */ React.createElement("span", null, isTa ? "\u0B9A\u0BBF\u0BA8\u0BCD\u0BA4\u0BBF\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1..." : "Analyzing with Gemini AI...")), /* @__PURE__ */ React.createElement("div", { ref: messagesEndRef })), /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-slate-900/90 border-t border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] shrink-0" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       onClick: () => handleSend(t.aiPromptStock),

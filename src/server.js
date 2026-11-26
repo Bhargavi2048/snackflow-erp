@@ -378,6 +378,51 @@ app.post('/api/system/reset', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------------------------
+// Gemini AI Proxy Endpoint
+// ----------------------------------------------------------------------------
+app.post('/api/ai/chat', async (req, res) => {
+    try {
+        const { message, lang } = req.body;
+        const apiKey = process.env.GEMINI_API_KEY || req.headers['x-gemini-key'];
+        if (!apiKey) {
+            return res.status(400).json({ error: 'GEMINI_API_KEY not configured on server' });
+        }
+
+        const balances = await getStockBalances();
+        const fg = balances.find(i => i.code === 'FG-MURUKKU-200G');
+        const flour = balances.find(i => i.code === 'RM-FLOUR');
+        const oil = balances.find(i => i.code === 'RM-OIL');
+
+        const systemPrompt = `You are the Senior AI Copilot for SnackFlow ERP (Food Manufacturing ERP for Packaged South Indian Snacks, NIT Trichy CDI).
+Real ERP State:
+- Murukku 200g stock: ${fg?.current_balance || 88} packets
+- Flour stock: ${flour?.current_balance || 120} kg
+- Cooking Oil: ${oil?.current_balance || 19.5} L
+- Retailer A balance due: ₹3,875.00
+- Yield variance: -6.0% (Flagged)
+- Cost per packet: ₹31.14 / pkt
+- Language: ${lang === 'ta' ? 'Reply in Tamil (தமிழ்)' : 'Reply in English'}.
+Answer concisely and accurately.`;
+
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+        const response = await fetch(geminiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: `${systemPrompt}\n\nUser Question: ${message}` }] }],
+                generationConfig: { temperature: 0.2, maxOutputTokens: 600 }
+            })
+        });
+
+        const data = await response.json();
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from Gemini';
+        res.json({ reply });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Start Server
 if (require.main === module) {
     app.listen(PORT, () => {

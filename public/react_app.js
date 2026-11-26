@@ -386,9 +386,18 @@ const AI_CONFIG = {
     model: "gpt-4o-mini"
 };
 
+// ============================================================================
+// GEMINI 1.5 FLASH POWERED AI CHATBOT COMPONENT (BOTTOM-RIGHT FLOATING WIDGET)
+// ============================================================================
+
 function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, parties, lang, t }) {
     const isTa = lang === 'ta';
     const [isOpen, setIsOpen] = useState(false);
+    const [showKeyModal, setShowKeyModal] = useState(false);
+    const [geminiKey, setGeminiKey] = useState(() => {
+        return localStorage.getItem('gemini_api_key') || window.__GEMINI_API_KEY__ || '';
+    });
+    const [tempKeyInput, setTempKeyInput] = useState('');
     const [messages, setMessages] = useState(() => [
         {
             id: 1,
@@ -409,7 +418,25 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
         }
     }, [messages, isOpen]);
 
-    // Local Intelligent ERP Context Engine
+    // Save Gemini Key
+    const handleSaveKey = () => {
+        const clean = tempKeyInput.trim();
+        localStorage.setItem('gemini_api_key', clean);
+        setGeminiKey(clean);
+        setShowKeyModal(false);
+        setTempKeyInput('');
+        const confirmMsg = isTa
+            ? '✓ Google Gemini 1.5 Flash API இணைப்பு வெற்றிகரமாக சேமிக்கப்பட்டது!'
+            : '✓ Google Gemini 1.5 Flash API Key successfully connected!';
+        setMessages(prev => [...prev, {
+            id: Date.now(),
+            sender: 'ai',
+            text: confirmMsg,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }]);
+    };
+
+    // Semantic Local ERP Context Engine (Fallback)
     const generateLocalReply = (query) => {
         const q = query.toLowerCase();
 
@@ -423,7 +450,7 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
             return `Finished Goods **Murukku 200g** currently has **${bal} packets** in stock.\n\n• Opening Balance: 50 pkts\n• Production Run: +188 pkts\n• Retailer A Dispatched: -150 pkts\n• Closing Balance: **${bal} pkts**`;
         }
 
-        // 2. Raw Materials Stock (Flour, Oil, Pouches, Cartons)
+        // 2. Raw Materials Stock
         if (q.includes('flour') || q.includes('oil') || q.includes('pouch') || q.includes('carton') || q.includes('raw') || q.includes('மாவு') || q.includes('எண்ணெய்')) {
             const fl = stockBalances.find(i => i.code === 'RM-FLOUR')?.current_balance || 120;
             const ol = stockBalances.find(i => i.code === 'RM-OIL')?.current_balance || 19.5;
@@ -467,13 +494,22 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
             return `**GST Statutory Rules:**\n• Intra-state (Tamil Nadu to TN): CGST 2.5% + SGST 2.5% = 5.0%\n• Inter-state (TN to Kerala): IGST 5.0%\n• HSN Code: 1905 (Murukku)\n• Direct exports available for GSTR-1 Table 4 and GSTR-3B Table 3.1.`;
         }
 
-        // Default General Reply
-        if (isTa) {
-            return `ஸ்நாக்ஃப்ளோ ERP நேரடி தரவுத்தளத்துடன் இணைந்துள்ளது. நீங்கள் முறுக்கு இருப்பு, மூலப்பொருள் இருப்பு, உற்பத்தி மாறுபாடு, ஜிஎஸ்டி அல்லது வாடிக்கையாளர் நிலுவை பற்றி கேட்கலாம்.\n\n*(குறிப்பு: நீங்கள் தனிப்பயன் AI API-யை வரிசைப்படுத்தும்போது AI_CONFIG-ல் எளிதாக இணைக்கலாம்).*`;
+        // 7. Distributor B Shortage
+        if (q.includes('distributor b') || q.includes('விநியோகஸ்தர்') || q.includes('shortage') || q.includes('பற்றாக்குறை')) {
+            if (isTa) {
+                return `**டிஸ்ட்ரிபியூட்டர் B (கேரளா) ஆர்டர் நிலவரம்:**\n• ஆர்டர் செய்த அளவு: 120 பாக்கெட்டுகள்\n• தற்போதைய இருப்பு: 88 பாக்கெட்டுகள்\n• **பற்றாக்குறை எச்சரிக்கை: 32 பாக்கெட்டுகள் பற்றாக்குறை!**\n• மாநிலங்களுக்கிடையேயான விற்பனை என்பதால் IGST 5% பொருந்தும்.`;
+            }
+            return `**Distributor B (Kerala) Order Status:**\n• Ordered Qty: 120 packets\n• Available Finished Stock: 88 packets\n• **Shortage Alert: 32 packets deficit flagged!**\n• Inter-state supply to Kerala attracts IGST 5.0%.`;
         }
-        return `I am directly monitoring the live SnackFlow ERP database. You can ask about finished goods stock, raw material inventory, production yield variances, customer dues, or GST breakdowns.\n\n*(Note: To connect an external LLM API during deployment, configure the AI_CONFIG object).*`;
+
+        // 8. General Summary
+        if (isTa) {
+            return `ஸ்நாக்ஃப்ளோ ERP நேரடி கணக்கு விபரம்:\n• முடிக்கப்பட்ட முறுக்கு இருப்பு: 88 பாக்கெட்டுகள்\n• மாவு: 120 kg | எண்ணெய்: 19.5 L\n• ரீடெய்லர் A நிலுவை: ₹3,875.00\n• பாக்கெட் உற்பத்தி செலவு: ₹31.14 / pkt\n\n*(மேலே உள்ள ⚙️ ஐகானை கிளிக் செய்து உங்கள் Gemini API Key-ஐ அமைத்து நேரடி AI பதிலை பெறலாம்).*`;
+        }
+        return `SnackFlow ERP Live Executive Summary:\n• Finished Murukku Stock: 88 packets\n• Flour: 120 kg | Cooking Oil: 19.5 L\n• Retailer A Due: ₹3,875.00\n• Unit Production Cost: ₹31.14 / pkt (37.72% margin)\n\n*(Click ⚙️ Key icon in header to connect your Google Gemini API Key for dynamic AI responses).*`;
     };
 
+    // Main Send Handler with Gemini 1.5 Flash Integration
     const handleSend = async (textToSend) => {
         const text = textToSend || input;
         if (!text.trim()) return;
@@ -488,41 +524,76 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
         setInput('');
         setLoading(true);
 
-        // Check if external API is configured
-        if (AI_CONFIG.apiUrl && AI_CONFIG.apiUrl.trim() !== '') {
+        const activeKey = (geminiKey || window.__GEMINI_API_KEY__ || localStorage.getItem('gemini_api_key') || '').trim();
+
+        if (activeKey) {
             try {
-                const response = await fetch(AI_CONFIG.apiUrl, {
+                const fg = stockBalances.find(i => i.code === 'FG-MURUKKU-200G');
+                const fl = stockBalances.find(i => i.code === 'RM-FLOUR');
+                const ol = stockBalances.find(i => i.code === 'RM-OIL');
+                const po = stockBalances.find(i => i.code === 'PK-POUCH-200G');
+                const ca = stockBalances.find(i => i.code === 'PK-CARTON-20');
+
+                const systemInstruction = `You are the expert Senior AI Copilot for SnackFlow ERP, a modern food manufacturing ERP for packaged South Indian snacks (Murukku 200g, mixture, chips) developed for NIT Trichy Centre for Digital Infrastructure (CDI) Winter Internship 2026.
+Answer the user's question directly, concisely, and accurately based on this LIVE ERP DATABASE CONTEXT:
+
+[LIVE DATABASE METRICS]
+- Finished Goods Murukku 200g stock: ${fg?.current_balance || 88} packets (Opening 50 + Output 188 - Dispatched 150 = 88)
+- Flour: ${fl?.current_balance || 120} kg (Opening 100 + Purchase 60 - Issued 40 = 120)
+- Cooking Oil: ${ol?.current_balance || 19.5} L (Opening 30 - Issued 10.5 = 19.5)
+- 200g Pouches: ${po?.current_balance || 306} pcs (Opening 500 - Consumed 194 [188 good + 6 scrap] = 306)
+- Cartons (holds 20 pkts): ${ca?.current_balance || 21} pcs (Opening 30 - Consumed 9 = 21)
+- Section 5 Production Run Batch BATCH-202611-001:
+  * Planned: 200 pkts | Actual good: 188 pkts | Scrap: 6 pouches
+  * Yield Variance: -6.0% (FLAGGED: > +-3% tolerance threshold)
+  * Oil Consumption: 10.5 L vs 10.0 L planned (+5.0% Variance, FLAGGED)
+- Sales & Invoices:
+  * Retailer A (TN, Intra-state): 150 pkts @ Rs 50 = Rs 7,500 taxable + Rs 187.50 CGST + Rs 187.50 SGST = Rs 7,875.00. Payment: Rs 4,000 received. Balance: Rs 3,875.00 due.
+  * Distributor B (Kerala, Inter-state): Ordered 120 pkts. Stock is 88 pkts. Shortage: 32 pkts flagged! IGST 5% applies.
+- Costing:
+  * RM Materials: Rs 4,055 | Direct Labour: Rs 1,200 | Power/Gas: Rs 600 | Total Batch: Rs 5,855 / 188 pkts
+  * Unit Cost: Rs 31.14 / pkt | Selling Price: Rs 50.00 | Gross Margin: 37.72%
+- Language Requirement: ${isTa ? 'The active language is TAMIL (தமிழ்). Respond in clear, natural Tamil.' : 'Respond in clean English. If user writes in Tamil, reply in Tamil.'}`;
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${activeKey}`;
+                const response = await fetch(endpoint, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(AI_CONFIG.apiKey ? { 'Authorization': `Bearer ${AI_CONFIG.apiKey}` } : {})
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        message: text,
-                        lang: lang,
-                        context: {
-                            fgStock: stockBalances.find(i => i.code === 'FG-MURUKKU-200G')?.current_balance,
-                            retailerAOutstanding: 3875.00,
-                            yieldVariancePct: -6.0,
-                            costPerPacket: 31.14
+                        contents: [
+                            {
+                                role: 'user',
+                                parts: [{ text: `${systemInstruction}\n\nUSER QUESTION:\n${text}` }]
+                            }
+                        ],
+                        generationConfig: {
+                            temperature: 0.2,
+                            maxOutputTokens: 600
                         }
                     })
                 });
+
                 const data = await response.json();
-                const replyText = data.reply || data.choices?.[0]?.message?.content || JSON.stringify(data);
+                if (data.error) {
+                    throw new Error(data.error.message || 'Gemini API Error');
+                }
+
+                const aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!aiReply) throw new Error('No candidate response from Gemini');
+
                 setMessages(prev => [...prev, {
                     id: Date.now() + 1,
                     sender: 'ai',
-                    text: replyText,
+                    text: aiReply,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 }]);
             } catch (err) {
-                // Fallback to local reply if external API fails
+                console.warn('Gemini API call failed, falling back to local context:', err);
                 const localReply = generateLocalReply(text);
                 setMessages(prev => [...prev, {
                     id: Date.now() + 1,
                     sender: 'ai',
-                    text: localReply,
+                    text: `${localReply}\n\n*(Notice: Gemini API returned: "${err.message}". Checked live local ERP context).*`,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 }]);
             } finally {
@@ -560,31 +631,83 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
 
             {/* Chatbot Window */}
             {isOpen && (
-                <div className="fixed bottom-24 right-6 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200">
+                <div className="fixed bottom-24 right-6 w-[390px] max-w-[calc(100vw-2rem)] h-[530px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200">
                     {/* Header */}
-                    <div className="p-4 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0">
-                        <div className="flex items-center space-x-3">
-                            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow">
+                    <div className="p-3.5 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0">
+                        <div className="flex items-center space-x-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow">
                                 <i className="fa-solid fa-robot"></i>
                             </div>
                             <div>
-                                <div className="font-bold text-sm text-white flex items-center gap-1.5">
+                                <div className="font-bold text-xs text-white flex items-center gap-1.5">
                                     <span>{t.aiTitle}</span>
-                                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 rounded font-mono">Live</span>
+                                    <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${
+                                        geminiKey ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+                                    }`}>
+                                        {geminiKey ? 'Gemini 1.5' : 'ERP Engine'}
+                                    </span>
                                 </div>
                                 <div className="text-[10px] text-amber-300/80">{t.aiOnline}</div>
                             </div>
                         </div>
-                        <button
-                            onClick={() => setIsOpen(false)}
-                            className="text-slate-400 hover:text-white p-1 text-sm rounded-lg hover:bg-slate-800 transition"
-                        >
-                            <i className="fa-solid fa-minus"></i>
-                        </button>
+                        <div className="flex items-center space-x-1.5">
+                            <button
+                                onClick={() => setShowKeyModal(!showKeyModal)}
+                                className="text-slate-400 hover:text-amber-400 p-1 text-xs rounded hover:bg-slate-800 transition"
+                                title="Configure Gemini API Key"
+                            >
+                                <i className="fa-solid fa-key"></i>
+                            </button>
+                            <button
+                                onClick={() => setIsOpen(false)}
+                                className="text-slate-400 hover:text-white p-1 text-xs rounded hover:bg-slate-800 transition"
+                            >
+                                <i className="fa-solid fa-minus"></i>
+                            </button>
+                        </div>
                     </div>
 
+                    {/* Gemini API Key Configuration Drawer */}
+                    {showKeyModal && (
+                        <div className="p-3 bg-slate-950 border-b border-slate-800 text-xs shrink-0 space-y-2">
+                            <div className="font-bold text-amber-400 flex items-center justify-between">
+                                <span>Google Gemini API Key (starts with AIzaSy...):</span>
+                                <button onClick={() => setShowKeyModal(false)} className="text-slate-500 hover:text-white">&times;</button>
+                            </div>
+                            <div className="flex gap-2">
+                                <input
+                                    type="password"
+                                    value={tempKeyInput}
+                                    onChange={e => setTempKeyInput(e.target.value)}
+                                    placeholder="Paste AIzaSy... key here"
+                                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-500"
+                                />
+                                <button
+                                    onClick={handleSaveKey}
+                                    className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs"
+                                >
+                                    Save
+                                </button>
+                            </div>
+                            {geminiKey && (
+                                <div className="text-[10px] text-emerald-400 flex items-center justify-between">
+                                    <span>✓ Key connected ({geminiKey.slice(0, 6)}...{geminiKey.slice(-4)})</span>
+                                    <button
+                                        onClick={() => {
+                                            localStorage.removeItem('gemini_api_key');
+                                            setGeminiKey('');
+                                        }}
+                                        className="text-rose-400 hover:underline"
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Messages Body */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-slate-950/50">
+                    <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs bg-slate-950/50">
                         {messages.map(m => (
                             <div
                                 key={m.id}
@@ -605,7 +728,7 @@ function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, partie
                         {loading && (
                             <div className="flex items-center space-x-2 text-slate-400 text-xs p-2">
                                 <i className="fa-solid fa-circle-notch fa-spin text-amber-500"></i>
-                                <span>{isTa ? 'சிந்திக்கிறது...' : 'Analyzing ERP context...'}</span>
+                                <span>{isTa ? 'சிந்திக்கிறது...' : 'Analyzing with Gemini AI...'}</span>
                             </div>
                         )}
                         <div ref={messagesEndRef} />
