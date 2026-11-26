@@ -2,7 +2,26 @@ const { useState, useEffect, useMemo, useRef } = React;
 const translations = {
   en: {
     appName: "SnackFlow ERP",
-    tagline: "Centre for Digital Infrastructure, NIT-T",
+    tagline: "NIT Trichy CDI | Food Manufacturing Platform",
+    loginTitle: "SnackFlow Enterprise ERP",
+    loginSubtitle: "Packaged Food Manufacturing & Order-to-Audit Platform",
+    username: "Username",
+    password: "Password",
+    signIn: "Sign In to ERP",
+    signingIn: "Verifying...",
+    logout: "Logout",
+    demoRolesTitle: "Quick Demo Logins (Click to Sign In)",
+    adminRole: "Factory Admin / Owner",
+    salesRole: "Field Sales Representative",
+    prodRole: "Production Floor Supervisor",
+    auditRole: "Statutory Auditor",
+    adminDesc: "Full access: Master data, approvals, financial audit",
+    salesDesc: "Fast mobile orders, retailer balances, price catalogs",
+    prodDesc: "BOM execution, scrap logging, yield variance",
+    auditDesc: "GST GSTR-1/3B registers, Tally XML, stock ledger",
+    invalidCreds: "Invalid credentials. Please click one of the demo buttons below.",
+    welcomeUser: "Welcome",
+    // Navigation Modules
     dashboard: "Dashboard",
     customers: "Customer Management",
     products: "Product Catalog",
@@ -10,7 +29,7 @@ const translations = {
     gstInvoices: "GST Tax Invoices",
     production: "Production Management",
     bom: "Bill of Materials (BOM)",
-    inventory: "Inventory & Ledger",
+    inventory: "Inventory & Stock Ledger",
     purchases: "Purchases & Suppliers",
     payments: "Payments & Collections",
     costing: "Product Costing",
@@ -19,35 +38,576 @@ const translations = {
     users: "User Management",
     runBenchmark: "Run Benchmark (Sec 5)",
     resetData: "Reset Data",
-    langToggle: "\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD"
+    langToggle: "\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD",
+    // Dashboard KPIs
+    totalRevenue: "Total Sales Revenue",
+    todayOrders: "Today's Orders",
+    totalProduction: "Total Production",
+    rawStockValuation: "Raw Stock Value",
+    fgPackets: "Finished Murukku Stock",
+    varianceAlerts: "Variance Alerts",
+    unpaidReceivables: "Outstanding Dues",
+    purchasesVal: "Purchases This Month",
+    collectionsVal: "Total Collections",
+    costPerPacket: "Cost per Packet",
+    grossProfitPkt: "Gross Profit / Pkt",
+    grossMargin: "Gross Margin %",
+    // Charts & Headings
+    salesAnalytics: "Monthly Sales Analytics",
+    rmBreakdown: "RM Consumption Breakdown (\u20B9)",
+    prodTrends: "Production Output & Yield Trends",
+    // Common Actions & Badges
+    status: "Status",
+    actions: "Actions",
+    search: "Search...",
+    createOrder: "Create Order",
+    generateInvoice: "Generate GST Invoice",
+    recordRun: "Record Production Run",
+    recordPayment: "Record Payment",
+    recordPurchase: "Record Purchase",
+    exportCSV: "Export CSV",
+    exportTally: "Tally XML Export",
+    printInvoice: "Print Tax Invoice",
+    close: "Close",
+    cancel: "Cancel",
+    save: "Save",
+    date: "Date",
+    quantity: "Quantity",
+    rate: "Rate (\u20B9)",
+    total: "Total (\u20B9)",
+    balance: "Stock Balance",
+    flagged: "FLAGGED",
+    normal: "NORMAL",
+    approved: "Approved",
+    dispatched: "Dispatched",
+    draft: "Draft",
+    paid: "Paid",
+    partial: "Partial",
+    inStock: "In Stock",
+    shortage: "Shortage Flagged",
+    taxableValue: "Taxable Value",
+    // AI Chatbot
+    aiTitle: "SnackFlow AI Copilot",
+    aiSubtitle: "NIT Trichy Food ERP AI Assistant",
+    aiOnline: "Online \u2022 Live ERP Context",
+    aiWelcomeMsg: "Hello! I am your SnackFlow ERP AI Assistant. Ask me about stock levels, production yields, GST summaries, or customer balances.",
+    aiAskPlaceholder: "Ask about stock, yield, GST, invoices...",
+    aiSend: "Send",
+    aiPromptStock: "Check Murukku Stock",
+    aiPromptVariance: "Yield Variance Status",
+    aiPromptRetailerA: "Retailer A Balance",
+    aiPromptCost: "Cost per Packet Formula",
+    aiPromptGst: "GST Tax Breakdown"
   },
   ta: {
-    appName: "\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP (SnackFlow)",
-    tagline: "\u0B9F\u0BBF\u0B9C\u0BBF\u0B9F\u0BCD\u0B9F\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0B95\u0B9F\u0BCD\u0B9F\u0BAE\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC8\u0BAF\u0BAE\u0BCD, NIT \u0BA4\u0BBF\u0BB0\u0BC1\u0B9A\u0BCD\u0B9A\u0BBF",
+    appName: "\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP",
+    tagline: "NIT \u0BA4\u0BBF\u0BB0\u0BC1\u0B9A\u0BCD\u0B9A\u0BBF CDI | \u0B89\u0BA3\u0BB5\u0BC1 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BA4\u0BB3\u0BAE\u0BCD",
+    loginTitle: "\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB \u0B8E\u0BA9\u0BCD\u0B9F\u0BB0\u0BCD\u0BAA\u0BBF\u0BB0\u0BC8\u0BB8\u0BCD ERP",
+    loginSubtitle: "\u0B89\u0BA3\u0BB5\u0BC1 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD-\u0B9F\u0BC1-\u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8 \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8 \u0BA4\u0BB3\u0BAE\u0BCD",
+    username: "\u0BAA\u0BAF\u0BA9\u0BB0\u0BCD \u0BAA\u0BC6\u0BAF\u0BB0\u0BCD",
+    password: "\u0B95\u0B9F\u0BB5\u0BC1\u0B9A\u0BCD\u0B9A\u0BCA\u0BB2\u0BCD",
+    signIn: "\u0B95\u0BA3\u0BBF\u0BA9\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BA8\u0BC1\u0BB4\u0BC8\u0B95",
+    signingIn: "\u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1...",
+    logout: "\u0BB5\u0BC6\u0BB3\u0BBF\u0BAF\u0BC7\u0BB1\u0BC1",
+    demoRolesTitle: "\u0BB5\u0BBF\u0BB0\u0BC8\u0BB5\u0BC1 \u0B9F\u0BC6\u0BAE\u0BCB \u0B89\u0BB3\u0BCD\u0BA8\u0BC1\u0BB4\u0BC8\u0BB5\u0BC1 (\u0B95\u0BBF\u0BB3\u0BBF\u0B95\u0BCD \u0B9A\u0BC6\u0BAF\u0BCD\u0BAF\u0BB5\u0BC1\u0BAE\u0BCD)",
+    adminRole: "\u0BA4\u0BCA\u0BB4\u0BBF\u0BB1\u0BCD\u0B9A\u0BBE\u0BB2\u0BC8 \u0BA8\u0BBF\u0BB0\u0BCD\u0BB5\u0BBE\u0B95\u0BBF / \u0B89\u0BB0\u0BBF\u0BAE\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD",
+    salesRole: "\u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0BAA\u0BBF\u0BB0\u0BA4\u0BBF\u0BA8\u0BBF\u0BA4\u0BBF",
+    prodRole: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BC7\u0BB1\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0BB5\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD",
+    auditRole: "\u0B9A\u0B9F\u0BCD\u0B9F \u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD",
+    adminDesc: "\u0BAE\u0BC1\u0BB4\u0BC1 \u0B85\u0BA3\u0BC1\u0B95\u0BB2\u0BCD: \u0BAE\u0BC1\u0BA4\u0BA9\u0BCD\u0BAE\u0BC8 \u0BA4\u0BB0\u0BB5\u0BC1, \u0B92\u0BAA\u0BCD\u0BAA\u0BC1\u0BA4\u0BB2\u0BCD\u0B95\u0BB3\u0BCD, \u0BA8\u0BBF\u0BA4\u0BBF \u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8",
+    salesDesc: "\u0BB5\u0BC7\u0B95\u0BAE\u0BBE\u0BA9 \u0BAE\u0BCA\u0BAA\u0BC8\u0BB2\u0BCD \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD, \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8",
+    prodDesc: "\u0B9A\u0BC6\u0BAF\u0BCD\u0BAE\u0BC1\u0BB1\u0BC8 \u0B87\u0BAF\u0B95\u0BCD\u0B95\u0BAE\u0BCD, \u0B95\u0BB4\u0BBF\u0BB5\u0BC1 \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1",
+    auditDesc: "GSTR-1/3B \u0BAA\u0BA4\u0BBF\u0BB5\u0BC7\u0B9F\u0BC1\u0B95\u0BB3\u0BCD, \u0B9F\u0BC7\u0BB2\u0BBF XML, \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BB2\u0BC6\u0B9F\u0BCD\u0B9C\u0BB0\u0BCD",
+    invalidCreds: "\u0BA4\u0BB5\u0BB1\u0BBE\u0BA9 \u0BA8\u0BB1\u0BCD\u0B9A\u0BBE\u0BA9\u0BCD\u0BB1\u0BBF\u0BA4\u0BB4\u0BCD\u0B95\u0BB3\u0BCD. \u0B95\u0BC0\u0BB4\u0BC7 \u0B89\u0BB3\u0BCD\u0BB3 \u0B9F\u0BC6\u0BAE\u0BCB \u0BAA\u0BCA\u0BA4\u0BCD\u0BA4\u0BBE\u0BA9\u0BC8\u0BAA\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB5\u0BC1\u0BAE\u0BCD.",
+    welcomeUser: "\u0BB5\u0BA3\u0B95\u0BCD\u0B95\u0BAE\u0BCD",
+    // Navigation Modules
     dashboard: "\u0BAE\u0BC1\u0B95\u0BAA\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC7\u0B9A\u0BC8 (Dashboard)",
     customers: "\u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8",
-    products: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAA\u0BCA\u0BB0\u0BC1\u0B9F\u0BCD\u0B95\u0BB3\u0BCD",
-    salesOrders: "\u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD",
-    gstInvoices: "\u0B9C\u0BBF.\u0B8E\u0BB8\u0BCD.\u0B9F\u0BBF \u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD (GST)",
+    products: "\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD (Catalog)",
+    salesOrders: "\u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD (Orders)",
+    gstInvoices: "\u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD (Invoices)",
     production: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8 (Production)",
     bom: "\u0B9A\u0BC6\u0BAF\u0BCD\u0BAE\u0BC1\u0BB1\u0BC8 \u0BB5\u0BBF\u0BB5\u0BB0\u0BAE\u0BCD (BOM)",
     inventory: "\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 & \u0BB2\u0BC6\u0B9F\u0BCD\u0B9C\u0BB0\u0BCD (Inventory)",
     purchases: "\u0B95\u0BCA\u0BB3\u0BCD\u0BAE\u0BC1\u0BA4\u0BB2\u0BCD & \u0B9A\u0BAA\u0BCD\u0BB3\u0BC8\u0BAF\u0BB0\u0BCD\u0B95\u0BB3\u0BCD",
-    payments: "\u0BAA\u0BA3 \u0BB5\u0BB0\u0BB5\u0BC1 & \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8",
+    payments: "\u0BAA\u0BA3 \u0BB5\u0BB0\u0BB5\u0BC1 & \u0BB5\u0B9A\u0BC2\u0BB2\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1",
     costing: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1 \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1",
     reports: "\u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8 \u0B85\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0B95\u0BB3\u0BCD (Audit)",
     auditTrail: "\u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 \u0B9A\u0BC1\u0BB5\u0B9F\u0BC1 (Audit Trail)",
-    users: "\u0BAA\u0BAF\u0BA9\u0BB0\u0BCD \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8",
+    users: "\u0BAA\u0BAF\u0BA9\u0BB0\u0BCD \u0BAE\u0BC7\u0BB2\u0BBE\u0BA3\u0BCD\u0BAE\u0BC8 (Users)",
     runBenchmark: "\u0BAA\u0BC6\u0B9E\u0BCD\u0B9A\u0BCD\u0BAE\u0BBE\u0BB0\u0BCD\u0B95\u0BCD \u0B87\u0BAF\u0B95\u0BCD\u0B95\u0BC1 (Sec 5)",
     resetData: "\u0BAE\u0BC0\u0B9F\u0BCD\u0B9F\u0BAE\u0BC8\u0B95\u0BCD\u0B95 (Reset)",
-    langToggle: "English"
+    langToggle: "English",
+    // Dashboard KPIs
+    totalRevenue: "\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0BB5\u0BB0\u0BC1\u0BB5\u0BBE\u0BAF\u0BCD",
+    todayOrders: "\u0B87\u0BA9\u0BCD\u0BB1\u0BC8\u0BAF \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD",
+    totalProduction: "\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD",
+    rawStockValuation: "\u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1",
+    fgPackets: "\u0BAE\u0BC1\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1",
+    varianceAlerts: "\u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1 \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0B95\u0BB3\u0BCD",
+    unpaidReceivables: "\u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BB3 \u0BA4\u0BCA\u0B95\u0BC8\u0B95\u0BB3\u0BCD",
+    purchasesVal: "\u0BAE\u0BBE\u0BA4\u0B95\u0BCD \u0B95\u0BCA\u0BB3\u0BCD\u0BAE\u0BC1\u0BA4\u0BB2\u0BCD",
+    collectionsVal: "\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB5\u0B9A\u0BC2\u0BB2\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1",
+    costPerPacket: "\u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B85\u0B9F\u0B95\u0BCD\u0B95\u0BB5\u0BBF\u0BB2\u0BC8",
+    grossProfitPkt: "\u0B92\u0BB0\u0BC1 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0BB2\u0BBE\u0BAA\u0BAE\u0BCD",
+    grossMargin: "\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB2\u0BBE\u0BAA \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1 %",
+    // Charts & Headings
+    salesAnalytics: "\u0BAE\u0BBE\u0BA4\u0BBE\u0BA8\u0BCD\u0BA4\u0BBF\u0BB0 \u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0BAA\u0B95\u0BC1\u0BAA\u0BCD\u0BAA\u0BBE\u0BAF\u0BCD\u0BB5\u0BC1",
+    rmBreakdown: "\u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BCD\u0B9F\u0BC1 \u0BAA\u0B95\u0BC1\u0BAA\u0BCD\u0BAA\u0BBE\u0BAF\u0BCD\u0BB5\u0BC1 (\u20B9)",
+    prodTrends: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1 \u0BAA\u0BCB\u0B95\u0BCD\u0B95\u0BC1",
+    // Common Actions & Badges
+    status: "\u0BA8\u0BBF\u0BB2\u0BC8",
+    actions: "\u0BA8\u0B9F\u0BB5\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0B95\u0BB3\u0BCD",
+    search: "\u0BA4\u0BC7\u0B9F\u0BC1\u0B95...",
+    createOrder: "\u0BAA\u0BC1\u0BA4\u0BBF\u0BAF \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD",
+    generateInvoice: "\u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD \u0B89\u0BB0\u0BC1\u0BB5\u0BBE\u0B95\u0BCD\u0B95\u0BC1",
+    recordRun: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF\u0BAF\u0BC8 \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 \u0B9A\u0BC6\u0BAF\u0BCD\u0B95",
+    recordPayment: "\u0BAA\u0BA3\u0BAE\u0BCD \u0BAA\u0BC6\u0BB1\u0BC1\u0BA4\u0BB2\u0BCD",
+    recordPurchase: "\u0B95\u0BCA\u0BB3\u0BCD\u0BAE\u0BC1\u0BA4\u0BB2\u0BCD \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1",
+    exportCSV: "CSV \u0BAA\u0BA4\u0BBF\u0BB5\u0BBF\u0BB1\u0B95\u0BCD\u0B95\u0BC1",
+    exportTally: "\u0B9F\u0BC7\u0BB2\u0BBF XML",
+    printInvoice: "\u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD \u0B85\u0B9A\u0BCD\u0B9A\u0BBF\u0B9F\u0BC1\u0B95",
+    close: "\u0BAE\u0BC2\u0B9F\u0BC1",
+    cancel: "\u0BB0\u0BA4\u0BCD\u0BA4\u0BC1 \u0B9A\u0BC6\u0BAF\u0BCD",
+    save: "\u0B9A\u0BC7\u0BAE\u0BBF\u0B95\u0BCD\u0B95",
+    date: "\u0BA4\u0BC7\u0BA4\u0BBF",
+    quantity: "\u0B85\u0BB3\u0BB5\u0BC1",
+    rate: "\u0BB5\u0BBF\u0BB2\u0BC8 (\u20B9)",
+    total: "\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4\u0BAE\u0BCD (\u20B9)",
+    balance: "\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0B85\u0BB3\u0BB5\u0BC1",
+    flagged: "\u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8",
+    normal: "\u0BB5\u0BB4\u0B95\u0BCD\u0B95\u0BAE\u0BBE\u0BA9\u0BA4\u0BC1",
+    approved: "\u0B92\u0BAA\u0BCD\u0BAA\u0BC1\u0BA4\u0BB2\u0BCD \u0B85\u0BB3\u0BBF\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1",
+    dispatched: "\u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1",
+    draft: "\u0BB5\u0BB0\u0BC8\u0BB5\u0BC1",
+    paid: "\u0B9A\u0BC6\u0BB2\u0BC1\u0BA4\u0BCD\u0BA4\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1",
+    partial: "\u0BAA\u0B95\u0BC1\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BC1\u0BA4\u0BCD\u0BA4\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1",
+    inStock: "\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1",
+    shortage: "\u0BAA\u0BB1\u0BCD\u0BB1\u0BBE\u0B95\u0BCD\u0B95\u0BC1\u0BB1\u0BC8 \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8",
+    taxableValue: "\u0BB5\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC1\u0BB0\u0BBF\u0BAF \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1",
+    // AI Chatbot
+    aiTitle: "\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB AI \u0B89\u0BA4\u0BB5\u0BBF\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD",
+    aiSubtitle: "NIT \u0BA4\u0BBF\u0BB0\u0BC1\u0B9A\u0BCD\u0B9A\u0BBF \u0B89\u0BA3\u0BB5\u0BC1 ERP AI \u0B89\u0BA4\u0BB5\u0BBF\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD",
+    aiOnline: "\u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BCD \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1 \u2022 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF ERP \u0BA4\u0BB0\u0BB5\u0BC1",
+    aiWelcomeMsg: "\u0BB5\u0BA3\u0B95\u0BCD\u0B95\u0BAE\u0BCD! \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP AI \u0B89\u0BA4\u0BB5\u0BBF\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD. \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1 \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0B95\u0BB3\u0BC8 \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B9F\u0BA9\u0B9F\u0BBF\u0BAF\u0BBE\u0B95\u0B95\u0BCD \u0B95\u0BC2\u0BB1\u0BC1\u0BB5\u0BC7\u0BA9\u0BCD.",
+    aiAskPlaceholder: "\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B85\u0BB2\u0BCD\u0BB2\u0BA4\u0BC1 \u0B86\u0BB0\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD \u0BAA\u0BB1\u0BCD\u0BB1\u0BBF \u0B95\u0BC7\u0BB3\u0BC1\u0B99\u0BCD\u0B95\u0BB3\u0BCD...",
+    aiSend: "\u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1",
+    aiPromptStock: "\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95",
+    aiPromptVariance: "\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1\u0B95\u0BB3\u0BCD",
+    aiPromptRetailerA: "\u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8",
+    aiPromptCost: "\u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B85\u0B9F\u0B95\u0BCD\u0B95\u0BB5\u0BBF\u0BB2\u0BC8 \u0B9A\u0BC2\u0BA4\u0BCD\u0BA4\u0BBF\u0BB0\u0BAE\u0BCD",
+    aiPromptGst: "\u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0BB5\u0BB0\u0BBF \u0BB5\u0BBF\u0BB5\u0BB0\u0BAE\u0BCD"
   }
 };
+function LoginPage({ onLogin, lang, setLang, t }) {
+  const [username, setUsername] = useState("admin");
+  const [password, setPassword] = useState("admin123");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const demoAccounts = [
+    { role: "ROLE_OWNER", user: "admin", pass: "admin123", name: "Karthik Raman (Factory Admin)", label: t.adminRole, desc: t.adminDesc, icon: "fa-user-tie", color: "from-amber-500 to-amber-600" },
+    { role: "ROLE_SALESMAN", user: "salesman", pass: "sales123", name: "Senthil Kumar (Sales Rep)", label: t.salesRole, desc: t.salesDesc, icon: "fa-mobile-screen-button", color: "from-blue-500 to-indigo-600" },
+    { role: "ROLE_PRODUCTION", user: "production", pass: "prod123", name: "Murugan (Floor Sup.)", label: t.prodRole, desc: t.prodDesc, icon: "fa-industry", color: "from-emerald-500 to-teal-600" },
+    { role: "ROLE_AUDITOR", user: "auditor", pass: "audit123", name: "CA Meenakshi S. (Auditor)", label: t.auditRole, desc: t.auditDesc, icon: "fa-calculator", color: "from-purple-500 to-pink-600" }
+  ];
+  const handleSignIn = (e) => {
+    if (e) e.preventDefault();
+    setLoading(true);
+    setError("");
+    setTimeout(() => {
+      const found = demoAccounts.find((a) => a.user.toLowerCase() === username.trim().toLowerCase() && a.pass === password);
+      if (found) {
+        onLogin({ username: found.user, role: found.role, name: found.name });
+      } else {
+        setError(t.invalidCreds);
+        setLoading(false);
+      }
+    }, 300);
+  };
+  const handleQuickLogin = (acc) => {
+    setUsername(acc.user);
+    setPassword(acc.pass);
+    onLogin({ username: acc.user, role: acc.role, name: acc.name });
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between relative overflow-hidden font-sans" }, /* @__PURE__ */ React.createElement("div", { className: "absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" }), /* @__PURE__ */ React.createElement("div", { className: "absolute -bottom-40 -right-40 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" }), /* @__PURE__ */ React.createElement("div", { className: "p-6 flex justify-between items-center z-10" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-bowl-food" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-extrabold text-lg tracking-tight text-white" }, t.appName), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-amber-400 font-semibold" }, t.tagline))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setLang(lang === "en" ? "ta" : "en"),
+      className: "bg-slate-900/90 border border-slate-700 hover:border-amber-500/50 text-amber-400 px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-2 shadow"
+    },
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-language" }),
+    /* @__PURE__ */ React.createElement("span", null, t.langToggle)
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex items-center justify-center p-4 z-10" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-900/90 border border-slate-800 backdrop-blur-xl rounded-2xl shadow-2xl p-8 max-w-md w-full" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-6" }, /* @__PURE__ */ React.createElement("h2", { className: "text-2xl font-black text-white tracking-tight" }, t.loginTitle), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 mt-1" }, t.loginSubtitle)), error && /* @__PURE__ */ React.createElement("div", { className: "mb-4 p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-exclamation text-rose-400" }), /* @__PURE__ */ React.createElement("span", null, error)), /* @__PURE__ */ React.createElement("form", { onSubmit: handleSignIn, className: "space-y-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mb-1" }, t.username), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-user absolute left-3 top-3 text-slate-500 text-xs" }), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "text",
+      value: username,
+      onChange: (e) => setUsername(e.target.value),
+      className: "w-full bg-slate-950/80 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-medium",
+      required: true
+    }
+  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mb-1" }, t.password), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-lock absolute left-3 top-3 text-slate-500 text-xs" }), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "password",
+      value: password,
+      onChange: (e) => setPassword(e.target.value),
+      className: "w-full bg-slate-950/80 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-medium",
+      required: true
+    }
+  ))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "submit",
+      disabled: loading,
+      className: "w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2"
+    },
+    loading ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-spinner fa-spin" }), /* @__PURE__ */ React.createElement("span", null, t.signingIn)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-right-to-bracket" }), /* @__PURE__ */ React.createElement("span", null, t.signIn))
+  )), /* @__PURE__ */ React.createElement("div", { className: "relative my-6 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex items-center" }, /* @__PURE__ */ React.createElement("div", { className: "w-full border-t border-slate-800" })), /* @__PURE__ */ React.createElement("span", { className: "relative bg-slate-900 px-3 text-[11px] text-slate-500 uppercase tracking-wider font-semibold" }, t.demoRolesTitle)), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2.5" }, demoAccounts.map((acc) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: acc.role,
+      type: "button",
+      onClick: () => handleQuickLogin(acc),
+      className: "text-left p-2.5 rounded-xl border border-slate-800 hover:border-amber-500/40 bg-slate-950/50 hover:bg-slate-800/80 transition flex items-center gap-2.5 group"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: `w-8 h-8 rounded-lg bg-gradient-to-tr ${acc.color} flex items-center justify-center text-white text-xs shrink-0 shadow` }, /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${acc.icon}` })),
+    /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-xs text-slate-200 group-hover:text-amber-400 truncate" }, acc.label), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-slate-500 truncate" }, acc.user))
+  ))))), /* @__PURE__ */ React.createElement("div", { className: "p-4 text-center text-[11px] text-slate-600 z-10 border-t border-slate-900" }, "NIT Trichy Centre for Digital Infrastructure (CDI) \u2022 Winter Internship 2026 Problem Statement"));
+}
+const AI_CONFIG = {
+  apiUrl: window.__AI_API_URL__ || "",
+  // Pluggable during deployment: e.g. "https://api.openai.com/v1/chat/completions" or "/api/ai/chat"
+  apiKey: window.__AI_API_KEY__ || "",
+  // Pluggable during deployment
+  model: "gpt-4o-mini"
+};
+function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, parties, lang, t }) {
+  const isTa = lang === "ta";
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState(() => [
+    {
+      id: 1,
+      sender: "ai",
+      text: isTa ? "\u0BB5\u0BA3\u0B95\u0BCD\u0B95\u0BAE\u0BCD! \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP AI \u0B89\u0BA4\u0BB5\u0BBF\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD. \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1 \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1 \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0B95\u0BB3\u0BC8 \u0BA8\u0BBE\u0BA9\u0BCD \u0B89\u0B9F\u0BA9\u0B9F\u0BBF\u0BAF\u0BBE\u0B95\u0B95\u0BCD \u0B95\u0BC2\u0BB1\u0BC1\u0BB5\u0BC7\u0BA9\u0BCD." : "Hello! I am your SnackFlow ERP AI Assistant. Ask me about stock levels, production yields, GST summaries, or customer balances.",
+      time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    }
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+  useEffect(() => {
+    if (isOpen && messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isOpen]);
+  const generateLocalReply = (query) => {
+    const q = query.toLowerCase();
+    if (q.includes("murukku") || q.includes("finished") || q.includes("fg") || q.includes("\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1") || q.includes("\u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1")) {
+      const fg = stockBalances.find((i) => i.code === "FG-MURUKKU-200G");
+      const bal = fg ? fg.current_balance : 88;
+      if (isTa) {
+        return `\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 200g \u0BA4\u0BB1\u0BCD\u0BAA\u0BCB\u0BA4\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BBF\u0BB2\u0BCD **${bal} \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD** \u0B89\u0BB3\u0BCD\u0BB3\u0BA9.
+
+\u2022 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: 50 pkts
+\u2022 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BB5\u0BB0\u0BB5\u0BC1: +188 pkts
+\u2022 \u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BB2\u0BCD: -150 pkts
+\u2022 \u0BA8\u0BBF\u0B95\u0BB0 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1: **${bal} \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD**`;
+      }
+      return `Finished Goods **Murukku 200g** currently has **${bal} packets** in stock.
+
+\u2022 Opening Balance: 50 pkts
+\u2022 Production Run: +188 pkts
+\u2022 Retailer A Dispatched: -150 pkts
+\u2022 Closing Balance: **${bal} pkts**`;
+    }
+    if (q.includes("flour") || q.includes("oil") || q.includes("pouch") || q.includes("carton") || q.includes("raw") || q.includes("\u0BAE\u0BBE\u0BB5\u0BC1") || q.includes("\u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD")) {
+      const fl = stockBalances.find((i) => i.code === "RM-FLOUR")?.current_balance || 120;
+      const ol = stockBalances.find((i) => i.code === "RM-OIL")?.current_balance || 19.5;
+      const po = stockBalances.find((i) => i.code === "PK-POUCH-200G")?.current_balance || 306;
+      const ca = stockBalances.find((i) => i.code === "PK-CARTON-20")?.current_balance || 21;
+      if (isTa) {
+        return `\u0BA4\u0BB1\u0BCD\u0BAA\u0BCB\u0BA4\u0BC8\u0BAF \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0BA8\u0BBF\u0BB2\u0BB5\u0BB0\u0BAE\u0BCD:
+\u2022 \u0BAE\u0BBE\u0BB5\u0BC1 (Flour): **${fl} kg** (100 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 + 60 \u0B95\u0BCA\u0BB3\u0BCD\u0BAE\u0BC1\u0BA4\u0BB2\u0BCD - 40 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)
+\u2022 \u0B9A\u0BAE\u0BC8\u0BAF\u0BB2\u0BCD \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD (Oil): **${ol} L** (30 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 - 10.5 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)
+\u2022 \u0BAA\u0BB5\u0BC1\u0B9A\u0BCD\u0B9A\u0BC1\u0B95\u0BB3\u0BCD (Pouches): **${po} pcs** (500 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 - 194 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)
+\u2022 \u0B85\u0B9F\u0BCD\u0B9F\u0BC8\u0BAA\u0BCD\u0BAA\u0BC6\u0B9F\u0BCD\u0B9F\u0BBF\u0B95\u0BB3\u0BCD: **${ca} pcs** (30 \u0BA4\u0BCA\u0B9F\u0B95\u0BCD\u0B95 - 9 \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1)`;
+      }
+      return `Raw Materials & Packaging Closing Balances:
+\u2022 Flour: **${fl} kg** (100 open + 60 purchase - 40 used)
+\u2022 Cooking Oil: **${ol} L** (30 open - 10.5 used)
+\u2022 200g Pouches: **${po} pcs** (500 open - 194 used)
+\u2022 Cartons: **${ca} pcs** (30 open - 9 used)`;
+    }
+    if (q.includes("retailer a") || q.includes("\u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD") || q.includes("outstanding") || q.includes("balance") || q.includes("\u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8")) {
+      if (isTa) {
+        return `**\u0BB0\u0BC0\u0B9F\u0BC6\u0BAF\u0BCD\u0BB2\u0BB0\u0BCD A (\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD\u0BA8\u0BBE\u0B9F\u0BC1) \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8 \u0BB5\u0BBF\u0BAA\u0BB0\u0BAE\u0BCD:**
+\u2022 \u0BB5\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC1\u0BB0\u0BBF\u0BAF \u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1: \u20B97,500.00
+\u2022 CGST (2.5%): \u20B9187.50
+\u2022 SGST (2.5%): \u20B9187.50
+\u2022 \u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB5\u0BBF\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BBF\u0BAF\u0BB2\u0BCD: \u20B97,875.00
+\u2022 \u0BAA\u0BC6\u0BB1\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F \u0B95\u0B9F\u0BCD\u0B9F\u0BA3\u0BAE\u0BCD: -\u20B94,000.00
+\u2022 **\u0BA8\u0BBF\u0B95\u0BB0 \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B95\u0BC8: \u20B93,875.00**`;
+      }
+      return `**Retailer A (Tamil Nadu) Account Status:**
+\u2022 Taxable Sales: \u20B97,500.00
+\u2022 CGST 2.5%: \u20B9187.50
+\u2022 SGST 2.5%: \u20B9187.50
+\u2022 Invoice Total: \u20B97,875.00
+\u2022 Payment Received: \u20B94,000.00
+\u2022 **Outstanding Due: \u20B93,875.00**`;
+    }
+    if (q.includes("variance") || q.includes("yield") || q.includes("scrap") || q.includes("\u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1") || q.includes("\u0B95\u0BB4\u0BBF\u0BB5\u0BC1")) {
+      if (isTa) {
+        return `**\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1 \u0BA4\u0BA3\u0BBF\u0B95\u0BCD\u0B95\u0BC8 \u0B85\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BC8:**
+\u2022 \u0BA4\u0BCA\u0B95\u0BC1\u0BA4\u0BBF: BATCH-202611-001
+\u2022 \u0BA4\u0BBF\u0B9F\u0BCD\u0B9F\u0BAE\u0BBF\u0B9F\u0BCD\u0B9F \u0B85\u0BB3\u0BB5\u0BC1: 200 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD
+\u2022 \u0BA8\u0BB2\u0BCD\u0BB2 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF: 188 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BCD (\u0B95\u0BB4\u0BBF\u0BB5\u0BC1: 6 \u0BAA\u0BB5\u0BC1\u0B9A\u0BCD\u0B9A\u0BC1\u0B95\u0BB3\u0BCD)
+\u2022 **\u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1: -6.0% (\u26A0\uFE0F \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8: > \xB13% \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC0\u0BB1\u0BB2\u0BCD)**
+\u2022 \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0BBE\u0B9F\u0BC1: 10.5 L (\u0BA4\u0BBF\u0B9F\u0BCD\u0B9F\u0BAE\u0BCD 10.0 L)
+\u2022 **\u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BCD \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1: +5.0% (\u26A0\uFE0F \u0B8E\u0B9A\u0BCD\u0B9A\u0BB0\u0BBF\u0B95\u0BCD\u0B95\u0BC8: > \xB13% \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1 \u0BAE\u0BC0\u0BB1\u0BB2\u0BCD)**`;
+      }
+      return `**Section 5 Production Variance Audit:**
+\u2022 Batch: BATCH-202611-001
+\u2022 Planned Output: 200 pkts
+\u2022 Actual Good Output: 188 pkts (Damaged: 6 pkts)
+\u2022 **Yield Variance: -6.0% (FLAGGED: > \xB13% threshold)**
+\u2022 Oil Consumed: 10.5 L vs 10.0 L planned
+\u2022 **Oil Variance: +5.0% (FLAGGED: > \xB13% threshold)**`;
+    }
+    if (q.includes("cost") || q.includes("\u0B9A\u0BC6\u0BB2\u0BB5\u0BC1") || q.includes("margin") || q.includes("\u0BB2\u0BBE\u0BAA\u0BAE\u0BCD")) {
+      if (isTa) {
+        return `**\u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B85\u0B9F\u0B95\u0BCD\u0B95\u0BB5\u0BBF\u0BB2\u0BC8 \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC0\u0B9F\u0BC1:**
+\u2022 \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0B9F\u0BCD\u0B95\u0BB3\u0BCD: \u20B94,055.00
+\u2022 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0BA4\u0BCA\u0BB4\u0BBF\u0BB2\u0BBE\u0BB3\u0BB0\u0BCD \u0B95\u0BC2\u0BB2\u0BBF: \u20B91,200.00
+\u2022 \u0BAE\u0BBF\u0BA9\u0BCD\u0B9A\u0BBE\u0BB0\u0BAE\u0BCD/\u0B8E\u0BB0\u0BBF\u0BB5\u0BBE\u0BAF\u0BC1: \u20B9600.00
+\u2022 \u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0B9A\u0BC6\u0BB2\u0BB5\u0BC1: \u20B95,855.00 (188 \u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD\u0B9F\u0BC1\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BC1)
+\u2022 **\u0BAA\u0BBE\u0B95\u0BCD\u0B95\u0BC6\u0B9F\u0BCD \u0B85\u0B9F\u0B95\u0BCD\u0B95\u0BB5\u0BBF\u0BB2\u0BC8: \u20B931.14 / pkt**
+\u2022 \u0BB5\u0BBF\u0BB1\u0BCD\u0BAA\u0BA9\u0BC8 \u0BB5\u0BBF\u0BB2\u0BC8: \u20B950.00
+\u2022 **\u0BAE\u0BCA\u0BA4\u0BCD\u0BA4 \u0BB2\u0BBE\u0BAA \u0BB5\u0BB0\u0BAE\u0BCD\u0BAA\u0BC1: 37.72%**`;
+      }
+      return `**Cost per Packet Economics:**
+\u2022 Direct Materials: \u20B94,055.00
+\u2022 Direct Labour: \u20B91,200.00
+\u2022 Utilities (Power/Gas): \u20B9600.00
+\u2022 Total Batch Cost: \u20B95,855.00 for 188 packets
+\u2022 **Cost per Packet: \u20B931.14 / packet**
+\u2022 Selling Price: \u20B950.00
+\u2022 **Gross Margin: 37.72%**`;
+    }
+    if (q.includes("gst") || q.includes("tax") || q.includes("\u0BB5\u0BB0\u0BBF") || q.includes("gstr")) {
+      if (isTa) {
+        return `**\u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0BB5\u0BB0\u0BBF \u0BB5\u0BBF\u0BA4\u0BBF\u0BAE\u0BC1\u0BB1\u0BC8 \u0BB5\u0BBF\u0BAA\u0BB0\u0BAE\u0BCD:**
+\u2022 \u0BA4\u0BAE\u0BBF\u0BB4\u0BCD\u0BA8\u0BBE\u0B9F\u0BC1 \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD (\u0B89\u0BB3\u0BCD\u0BAE\u0BBE\u0BA8\u0BBF\u0BB2\u0BAE\u0BCD): CGST 2.5% + SGST 2.5% = 5.0%
+\u2022 \u0B95\u0BC7\u0BB0\u0BB3\u0BBE \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD (\u0BB5\u0BC6\u0BB3\u0BBF\u0BAE\u0BBE\u0BA8\u0BBF\u0BB2\u0BAE\u0BCD): IGST 5.0%
+\u2022 HSN \u0B95\u0BC1\u0BB1\u0BBF\u0BAF\u0BC0\u0B9F\u0BC1: 1905 (\u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1/\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0BB8\u0BCD)
+\u2022 \u0B85\u0BB1\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0B95\u0BB3\u0BCD \u0BAA\u0B95\u0BC1\u0BA4\u0BBF\u0BAF\u0BBF\u0BB2\u0BCD GSTR-1 \u0B85\u0B9F\u0BCD\u0B9F\u0BB5\u0BA3\u0BC8 4 \u0BAE\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD GSTR-3B-\u0B95\u0BCD\u0B95\u0BBE\u0BA9 \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0BA4\u0BB0\u0BB5\u0BC1 \u0B89\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1.`;
+      }
+      return `**GST Statutory Rules:**
+\u2022 Intra-state (Tamil Nadu to TN): CGST 2.5% + SGST 2.5% = 5.0%
+\u2022 Inter-state (TN to Kerala): IGST 5.0%
+\u2022 HSN Code: 1905 (Murukku)
+\u2022 Direct exports available for GSTR-1 Table 4 and GSTR-3B Table 3.1.`;
+    }
+    if (isTa) {
+      return `\u0BB8\u0BCD\u0BA8\u0BBE\u0B95\u0BCD\u0B83\u0BAA\u0BCD\u0BB3\u0BCB ERP \u0BA8\u0BC7\u0BB0\u0B9F\u0BBF \u0BA4\u0BB0\u0BB5\u0BC1\u0BA4\u0BCD\u0BA4\u0BB3\u0BA4\u0BCD\u0BA4\u0BC1\u0B9F\u0BA9\u0BCD \u0B87\u0BA3\u0BC8\u0BA8\u0BCD\u0BA4\u0BC1\u0BB3\u0BCD\u0BB3\u0BA4\u0BC1. \u0BA8\u0BC0\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BAE\u0BC1\u0BB1\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1, \u0BAE\u0BC2\u0BB2\u0BAA\u0BCD\u0BAA\u0BCA\u0BB0\u0BC1\u0BB3\u0BCD \u0B87\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1, \u0B89\u0BB1\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF \u0BAE\u0BBE\u0BB1\u0BC1\u0BAA\u0BBE\u0B9F\u0BC1, \u0B9C\u0BBF\u0B8E\u0BB8\u0BCD\u0B9F\u0BBF \u0B85\u0BB2\u0BCD\u0BB2\u0BA4\u0BC1 \u0BB5\u0BBE\u0B9F\u0BBF\u0B95\u0BCD\u0B95\u0BC8\u0BAF\u0BBE\u0BB3\u0BB0\u0BCD \u0BA8\u0BBF\u0BB2\u0BC1\u0BB5\u0BC8 \u0BAA\u0BB1\u0BCD\u0BB1\u0BBF \u0B95\u0BC7\u0B9F\u0BCD\u0B95\u0BB2\u0BBE\u0BAE\u0BCD.
+
+*(\u0B95\u0BC1\u0BB1\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1: \u0BA8\u0BC0\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BA4\u0BA9\u0BBF\u0BAA\u0BCD\u0BAA\u0BAF\u0BA9\u0BCD AI API-\u0BAF\u0BC8 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD\u0BAA\u0BCB\u0BA4\u0BC1 AI_CONFIG-\u0BB2\u0BCD \u0B8E\u0BB3\u0BBF\u0BA4\u0BBE\u0B95 \u0B87\u0BA3\u0BC8\u0B95\u0BCD\u0B95\u0BB2\u0BBE\u0BAE\u0BCD).*`;
+    }
+    return `I am directly monitoring the live SnackFlow ERP database. You can ask about finished goods stock, raw material inventory, production yield variances, customer dues, or GST breakdowns.
+
+*(Note: To connect an external LLM API during deployment, configure the AI_CONFIG object).*`;
+  };
+  const handleSend = async (textToSend) => {
+    const text = textToSend || input;
+    if (!text.trim()) return;
+    const userMsg = {
+      id: Date.now(),
+      sender: "user",
+      text,
+      time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput("");
+    setLoading(true);
+    if (AI_CONFIG.apiUrl && AI_CONFIG.apiUrl.trim() !== "") {
+      try {
+        const response = await fetch(AI_CONFIG.apiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...AI_CONFIG.apiKey ? { "Authorization": `Bearer ${AI_CONFIG.apiKey}` } : {}
+          },
+          body: JSON.stringify({
+            message: text,
+            lang,
+            context: {
+              fgStock: stockBalances.find((i) => i.code === "FG-MURUKKU-200G")?.current_balance,
+              retailerAOutstanding: 3875,
+              yieldVariancePct: -6,
+              costPerPacket: 31.14
+            }
+          })
+        });
+        const data = await response.json();
+        const replyText = data.reply || data.choices?.[0]?.message?.content || JSON.stringify(data);
+        setMessages((prev) => [...prev, {
+          id: Date.now() + 1,
+          sender: "ai",
+          text: replyText,
+          time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        }]);
+      } catch (err) {
+        const localReply = generateLocalReply(text);
+        setMessages((prev) => [...prev, {
+          id: Date.now() + 1,
+          sender: "ai",
+          text: localReply,
+          time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        }]);
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      setTimeout(() => {
+        const localReply = generateLocalReply(text);
+        setMessages((prev) => [...prev, {
+          id: Date.now() + 1,
+          sender: "ai",
+          text: localReply,
+          time: (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        }]);
+        setLoading(false);
+      }, 300);
+    }
+  };
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-6 right-6 z-50" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setIsOpen(!isOpen),
+      className: "w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 via-indigo-600 to-indigo-700 text-white shadow-2xl flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all ring-4 ring-indigo-900/30 group relative",
+      title: t.aiTitle
+    },
+    /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${isOpen ? "fa-xmark text-xl" : "fa-wand-magic-sparkles text-xl"} group-hover:rotate-12 transition` }),
+    /* @__PURE__ */ React.createElement("span", { className: "absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-slate-900 rounded-full animate-pulse" })
+  )), isOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-24 right-6 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-4 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-robot" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-white flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, t.aiTitle), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 rounded font-mono" }, "Live")), /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-amber-300/80" }, t.aiOnline))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => setIsOpen(false),
+      className: "text-slate-400 hover:text-white p-1 text-sm rounded-lg hover:bg-slate-800 transition"
+    },
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-minus" })
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-slate-950/50" }, messages.map((m) => /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      key: m.id,
+      className: `flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`
+    },
+    /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: `p-3 rounded-2xl max-w-[85%] whitespace-pre-line leading-relaxed shadow-sm ${m.sender === "user" ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-medium rounded-br-none" : "bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-none"}`
+      },
+      m.text
+    ),
+    /* @__PURE__ */ React.createElement("span", { className: "text-[9px] text-slate-500 mt-1 px-1" }, m.time)
+  )), loading && /* @__PURE__ */ React.createElement("div", { className: "flex items-center space-x-2 text-slate-400 text-xs p-2" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-notch fa-spin text-amber-500" }), /* @__PURE__ */ React.createElement("span", null, isTa ? "\u0B9A\u0BBF\u0BA8\u0BCD\u0BA4\u0BBF\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BA4\u0BC1..." : "Analyzing ERP context...")), /* @__PURE__ */ React.createElement("div", { ref: messagesEndRef })), /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-slate-900/90 border-t border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] shrink-0" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => handleSend(t.aiPromptStock),
+      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+    },
+    "\u{1F4E6} ",
+    t.aiPromptStock
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => handleSend(t.aiPromptVariance),
+      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+    },
+    "\u26A0\uFE0F ",
+    t.aiPromptVariance
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => handleSend(t.aiPromptRetailerA),
+      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+    },
+    "\u{1F4B0} ",
+    t.aiPromptRetailerA
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => handleSend(t.aiPromptCost),
+      className: "bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+    },
+    "\u{1F3F7}\uFE0F ",
+    t.aiPromptCost
+  )), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-900 border-t border-slate-800 shrink-0" }, /* @__PURE__ */ React.createElement(
+    "form",
+    {
+      onSubmit: (e) => {
+        e.preventDefault();
+        handleSend();
+      },
+      className: "flex items-center space-x-2"
+    },
+    /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "text",
+        value: input,
+        onChange: (e) => setInput(e.target.value),
+        placeholder: t.aiAskPlaceholder,
+        className: "flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+      }
+    ),
+    /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "submit",
+        disabled: !input.trim(),
+        className: "bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-bold w-9 h-9 rounded-xl flex items-center justify-center transition shrink-0"
+      },
+      /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-paper-plane text-xs" })
+    )
+  ))));
+}
 function App() {
   const [currentModule, setCurrentModule] = useState("dashboard");
   const [currentRole, setCurrentRole] = useState("ROLE_OWNER");
   const [lang, setLang] = useState("en");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return sessionStorage.getItem("snackflow_auth") === "true";
+  });
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("snackflow_user")) || {
+        username: "admin",
+        role: "ROLE_OWNER",
+        name: "Karthik Raman (Factory Admin)"
+      };
+    } catch (e) {
+      return { username: "admin", role: "ROLE_OWNER", name: "Karthik Raman (Factory Admin)" };
+    }
+  });
+  const handleLogin = (user) => {
+    setIsAuthenticated(true);
+    setCurrentUser(user);
+    setCurrentRole(user.role);
+    sessionStorage.setItem("snackflow_auth", "true");
+    sessionStorage.setItem("snackflow_user", JSON.stringify(user));
+    if (user.role === "ROLE_SALESMAN") setCurrentModule("salesOrders");
+    else if (user.role === "ROLE_PRODUCTION") setCurrentModule("production");
+    else if (user.role === "ROLE_AUDITOR") setCurrentModule("reports");
+    else setCurrentModule("dashboard");
+  };
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    sessionStorage.removeItem("snackflow_auth");
+    sessionStorage.removeItem("snackflow_user");
+  };
   const [stockBalances, setStockBalances] = useState([]);
   const [orders, setOrders] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -123,6 +683,17 @@ function App() {
     }
   };
   const t = translations[lang];
+  if (!isAuthenticated) {
+    return /* @__PURE__ */ React.createElement(
+      LoginPage,
+      {
+        onLogin: handleLogin,
+        lang,
+        setLang,
+        t
+      }
+    );
+  }
   const navItems = [
     { id: "dashboard", label: t.dashboard, icon: "fa-chart-pie" },
     { id: "customers", label: t.customers, icon: "fa-users" },
@@ -194,37 +765,21 @@ function App() {
       },
       className: "bg-transparent font-bold text-slate-800 outline-none cursor-pointer"
     },
-    /* @__PURE__ */ React.createElement("option", { value: "ROLE_OWNER" }, "\u{1F451} Owner (Full Overview)"),
-    /* @__PURE__ */ React.createElement("option", { value: "ROLE_ADMIN" }, "\u{1F3E2} Factory Admin"),
-    /* @__PURE__ */ React.createElement("option", { value: "ROLE_SALESMAN" }, "\u{1F4F1} Salesman (Mobile)"),
-    /* @__PURE__ */ React.createElement("option", { value: "ROLE_PRODUCTION" }, "\u{1F3ED} Production Supervisor"),
-    /* @__PURE__ */ React.createElement("option", { value: "ROLE_AUDITOR" }, "\u{1F4CA} Auditor / CA")
-  )))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 overflow-y-auto p-6 bg-slate-50" }, currentModule === "dashboard" && /* @__PURE__ */ React.createElement(
-    DashboardView,
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_OWNER" }, "\u{1F451} ", t.adminRole),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_ADMIN" }, "\u{1F3E2} ", t.adminRole),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_SALESMAN" }, "\u{1F4F1} ", t.salesRole),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_PRODUCTION" }, "\u{1F3ED} ", t.prodRole),
+    /* @__PURE__ */ React.createElement("option", { value: "ROLE_AUDITOR" }, "\u{1F4CA} ", t.auditRole)
+  )), /* @__PURE__ */ React.createElement("div", { className: "hidden lg:flex items-center space-x-1.5 px-2.5 py-1 bg-indigo-50 border border-indigo-100 rounded-lg text-xs" }, /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-circle-user text-indigo-600" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-indigo-950 truncate max-w-[130px]" }, currentUser.name)), /* @__PURE__ */ React.createElement(
+    "button",
     {
-      stockBalances,
-      productionRuns,
-      salesReport,
-      ageingData,
-      orders
-    }
-  ), currentModule === "customers" && /* @__PURE__ */ React.createElement(CustomerView, { parties, onRefresh: fetchAllData }), currentModule === "products" && /* @__PURE__ */ React.createElement(ProductView, { items, onRefresh: fetchAllData }), currentModule === "salesOrders" && /* @__PURE__ */ React.createElement(
-    SalesOrderView,
-    {
-      orders,
-      parties,
-      items,
-      currentRole,
-      onRefresh: fetchAllData
-    }
-  ), currentModule === "gstInvoices" && /* @__PURE__ */ React.createElement(
-    GSTInvoiceView,
-    {
-      invoices,
-      onViewInvoice: (inv) => setActiveInvoiceForPrint(inv),
-      onRefresh: fetchAllData
-    }
-  ), currentModule === "production" && /* @__PURE__ */ React.createElement(
+      onClick: handleLogout,
+      className: "bg-red-50 hover:bg-red-100 text-red-700 font-bold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 border border-red-200",
+      title: t.logout
+    },
+    /* @__PURE__ */ React.createElement("i", { className: "fa-solid fa-arrow-right-from-bracket" }),
+    /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, t.logout)
+  ))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 overflow-y-auto p-6 bg-slate-50" }, currentModule === "dashboard" && /* @__PURE__ */ React.createElement(DashboardView, { stockBalances, productionRuns, salesReport, ageingData, orders, t, lang }), currentModule === "customers" && /* @__PURE__ */ React.createElement(CustomerView, { parties, onRefresh: fetchAllData, t, lang }), currentModule === "products" && /* @__PURE__ */ React.createElement(ProductView, { items, onRefresh: fetchAllData, t, lang }), currentModule === "salesOrders" && /* @__PURE__ */ React.createElement(SalesOrderView, { orders, parties, items, currentRole, onRefresh: fetchAllData, t, lang }), currentModule === "gstInvoices" && /* @__PURE__ */ React.createElement(GSTInvoiceView, { invoices, onViewInvoice: (inv) => setActiveInvoiceForPrint(inv), onRefresh: fetchAllData, t, lang }), currentModule === "production" && /* @__PURE__ */ React.createElement(
     ProductionManagementView,
     {
       productionRuns,
@@ -255,7 +810,7 @@ function App() {
       onOpenModal: () => setPaymentModalOpen(true),
       onRefresh: fetchAllData
     }
-  ), currentModule === "costing" && /* @__PURE__ */ React.createElement(CostingView, { productionRuns }), currentModule === "reports" && /* @__PURE__ */ React.createElement(
+  ), currentModule === "costing" && /* @__PURE__ */ React.createElement(CostingView, { productionRuns, t, lang }), currentModule === "reports" && /* @__PURE__ */ React.createElement(
     ReportsView,
     {
       salesReport,
@@ -263,7 +818,7 @@ function App() {
       ageingData,
       stockBalances
     }
-  ), currentModule === "auditTrail" && /* @__PURE__ */ React.createElement(AuditTrailView, null), currentModule === "users" && /* @__PURE__ */ React.createElement(UserManagementView, null))), benchmarkResult && /* @__PURE__ */ React.createElement(
+  ), currentModule === "auditTrail" && /* @__PURE__ */ React.createElement(AuditTrailView, { t, lang }), currentModule === "users" && /* @__PURE__ */ React.createElement(UserManagementView, { t, lang }))), benchmarkResult && /* @__PURE__ */ React.createElement(
     BenchmarkModal,
     {
       data: benchmarkResult,
@@ -288,11 +843,25 @@ function App() {
       parties,
       items,
       onClose: () => setPurchaseModalOpen(false),
-      onSuccess: fetchAllData
+      onSuccess: fetchAllData,
+      t,
+      lang
+    }
+  ), /* @__PURE__ */ React.createElement(
+    ChatbotWidget,
+    {
+      stockBalances,
+      orders,
+      invoices,
+      productionRuns,
+      parties,
+      lang,
+      t
     }
   ));
 }
-function DashboardView({ stockBalances, productionRuns, salesReport, ageingData, orders }) {
+function DashboardView({ stockBalances, productionRuns, salesReport, ageingData, orders, t, lang }) {
+  const isTa = lang === "ta";
   const totalSales = salesReport.totals?.grand_total || 7875;
   const todayOrdersCount = orders.length || 2;
   const fgItem = stockBalances.find((i) => i.code === "FG-MURUKKU-200G");
@@ -363,7 +932,7 @@ function DashboardView({ stockBalances, productionRuns, salesReport, ageingData,
       });
     }
   }, []);
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3" }, /* @__PURE__ */ React.createElement(KPICard, { title: "Total Sales", value: `\u20B9${totalSales.toLocaleString("en-IN")}`, icon: "fa-indian-rupee-sign", color: "text-indigo-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Today's Orders", value: `${todayOrdersCount} orders`, icon: "fa-cart-shopping", color: "text-blue-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Total Production", value: `${totalProductionPkts} pkts`, icon: "fa-boxes-stacked", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "RM Stock Value", value: `\u20B9${rmValue.toLocaleString("en-IN")}`, icon: "fa-warehouse", color: "text-amber-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Finished Murukku", value: `${fgStock} pkts`, icon: "fa-box", color: "text-teal-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Variance Alerts", value: `${varianceCount} flagged`, icon: "fa-triangle-exclamation", color: "text-rose-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Outstanding Dues", value: `\u20B9${totalOutstanding.toLocaleString("en-IN")}`, icon: "fa-hand-holding-dollar", color: "text-red-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Purchases", value: `\u20B9${monthlyPurchases.toLocaleString("en-IN")}`, icon: "fa-truck-ramp-box", color: "text-purple-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Total Collections", value: `\u20B9${totalCollections.toLocaleString("en-IN")}`, icon: "fa-cash-register", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Cost per Packet", value: `\u20B9${costPerPkt}`, icon: "fa-tag", color: "text-indigo-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Gross Profit / Pkt", value: `\u20B9${grossProfit}`, icon: "fa-arrow-trend-up", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: "Gross Margin", value: `${grossMarginPct}%`, icon: "fa-percent", color: "text-teal-600" })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, "Monthly Sales Analytics"), /* @__PURE__ */ React.createElement("div", { className: "h-64" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartSales" }))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, "RM Consumption Breakdown (\u20B9)"), /* @__PURE__ */ React.createElement("div", { className: "h-64" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartRm" })))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, "Production Output & Yield Trends"), /* @__PURE__ */ React.createElement("div", { className: "h-56" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartProduction" }))));
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3" }, /* @__PURE__ */ React.createElement(KPICard, { title: t.totalRevenue, value: `\u20B9${totalSales.toLocaleString("en-IN")}`, icon: "fa-indian-rupee-sign", color: "text-indigo-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.todayOrders, value: `${todayOrdersCount} orders`, icon: "fa-cart-shopping", color: "text-blue-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.totalProduction, value: `${totalProductionPkts} pkts`, icon: "fa-boxes-stacked", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.rawStockValuation, value: `\u20B9${rmValue.toLocaleString("en-IN")}`, icon: "fa-warehouse", color: "text-amber-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.fgPackets, value: `${fgStock} pkts`, icon: "fa-box", color: "text-teal-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.varianceAlerts, value: `${varianceCount} flagged`, icon: "fa-triangle-exclamation", color: "text-rose-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.unpaidReceivables, value: `\u20B9${totalOutstanding.toLocaleString("en-IN")}`, icon: "fa-hand-holding-dollar", color: "text-red-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.purchasesVal, value: `\u20B9${monthlyPurchases.toLocaleString("en-IN")}`, icon: "fa-truck-ramp-box", color: "text-purple-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.collectionsVal, value: `\u20B9${totalCollections.toLocaleString("en-IN")}`, icon: "fa-cash-register", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.costPerPacket, value: `\u20B9${costPerPkt}`, icon: "fa-tag", color: "text-indigo-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.grossProfitPkt, value: `\u20B9${grossProfit}`, icon: "fa-arrow-trend-up", color: "text-emerald-600" }), /* @__PURE__ */ React.createElement(KPICard, { title: t.grossMargin, value: `${grossMarginPct}%`, icon: "fa-percent", color: "text-teal-600" })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, t.salesAnalytics), /* @__PURE__ */ React.createElement("div", { className: "h-64" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartSales" }))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, t.rmBreakdown), /* @__PURE__ */ React.createElement("div", { className: "h-64" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartRm" })))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-sm text-slate-800 mb-2" }, t.prodTrends), /* @__PURE__ */ React.createElement("div", { className: "h-56" }, /* @__PURE__ */ React.createElement("canvas", { id: "chartProduction" }))));
 }
 function KPICard({ title, value, icon, color }) {
   return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between text-slate-400 mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold uppercase tracking-wider" }, title), /* @__PURE__ */ React.createElement("i", { className: `fa-solid ${icon} text-sm ${color}` })), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-900 tracking-tight" }, value));

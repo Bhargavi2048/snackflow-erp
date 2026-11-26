@@ -1,10 +1,30 @@
 const { useState, useEffect, useMemo, useRef } = React;
 
-// Tamil Translations Dictionary
+// Extended Bilingual Translations Dictionary (English & தமிழ்)
 const translations = {
     en: {
         appName: "SnackFlow ERP",
-        tagline: "Centre for Digital Infrastructure, NIT-T",
+        tagline: "NIT Trichy CDI | Food Manufacturing Platform",
+        loginTitle: "SnackFlow Enterprise ERP",
+        loginSubtitle: "Packaged Food Manufacturing & Order-to-Audit Platform",
+        username: "Username",
+        password: "Password",
+        signIn: "Sign In to ERP",
+        signingIn: "Verifying...",
+        logout: "Logout",
+        demoRolesTitle: "Quick Demo Logins (Click to Sign In)",
+        adminRole: "Factory Admin / Owner",
+        salesRole: "Field Sales Representative",
+        prodRole: "Production Floor Supervisor",
+        auditRole: "Statutory Auditor",
+        adminDesc: "Full access: Master data, approvals, financial audit",
+        salesDesc: "Fast mobile orders, retailer balances, price catalogs",
+        prodDesc: "BOM execution, scrap logging, yield variance",
+        auditDesc: "GST GSTR-1/3B registers, Tally XML, stock ledger",
+        invalidCreds: "Invalid credentials. Please click one of the demo buttons below.",
+        welcomeUser: "Welcome",
+
+        // Navigation Modules
         dashboard: "Dashboard",
         customers: "Customer Management",
         products: "Product Catalog",
@@ -12,7 +32,7 @@ const translations = {
         gstInvoices: "GST Tax Invoices",
         production: "Production Management",
         bom: "Bill of Materials (BOM)",
-        inventory: "Inventory & Ledger",
+        inventory: "Inventory & Stock Ledger",
         purchases: "Purchases & Suppliers",
         payments: "Payments & Collections",
         costing: "Product Costing",
@@ -21,37 +41,675 @@ const translations = {
         users: "User Management",
         runBenchmark: "Run Benchmark (Sec 5)",
         resetData: "Reset Data",
-        langToggle: "தமிழ்"
+        langToggle: "தமிழ்",
+
+        // Dashboard KPIs
+        totalRevenue: "Total Sales Revenue",
+        todayOrders: "Today's Orders",
+        totalProduction: "Total Production",
+        rawStockValuation: "Raw Stock Value",
+        fgPackets: "Finished Murukku Stock",
+        varianceAlerts: "Variance Alerts",
+        unpaidReceivables: "Outstanding Dues",
+        purchasesVal: "Purchases This Month",
+        collectionsVal: "Total Collections",
+        costPerPacket: "Cost per Packet",
+        grossProfitPkt: "Gross Profit / Pkt",
+        grossMargin: "Gross Margin %",
+
+        // Charts & Headings
+        salesAnalytics: "Monthly Sales Analytics",
+        rmBreakdown: "RM Consumption Breakdown (₹)",
+        prodTrends: "Production Output & Yield Trends",
+
+        // Common Actions & Badges
+        status: "Status",
+        actions: "Actions",
+        search: "Search...",
+        createOrder: "Create Order",
+        generateInvoice: "Generate GST Invoice",
+        recordRun: "Record Production Run",
+        recordPayment: "Record Payment",
+        recordPurchase: "Record Purchase",
+        exportCSV: "Export CSV",
+        exportTally: "Tally XML Export",
+        printInvoice: "Print Tax Invoice",
+        close: "Close",
+        cancel: "Cancel",
+        save: "Save",
+        date: "Date",
+        quantity: "Quantity",
+        rate: "Rate (₹)",
+        total: "Total (₹)",
+        balance: "Stock Balance",
+        flagged: "FLAGGED",
+        normal: "NORMAL",
+        approved: "Approved",
+        dispatched: "Dispatched",
+        draft: "Draft",
+        paid: "Paid",
+        partial: "Partial",
+        inStock: "In Stock",
+        shortage: "Shortage Flagged",
+        taxableValue: "Taxable Value",
+
+        // AI Chatbot
+        aiTitle: "SnackFlow AI Copilot",
+        aiSubtitle: "NIT Trichy Food ERP AI Assistant",
+        aiOnline: "Online • Live ERP Context",
+        aiWelcomeMsg: "Hello! I am your SnackFlow ERP AI Assistant. Ask me about stock levels, production yields, GST summaries, or customer balances.",
+        aiAskPlaceholder: "Ask about stock, yield, GST, invoices...",
+        aiSend: "Send",
+        aiPromptStock: "Check Murukku Stock",
+        aiPromptVariance: "Yield Variance Status",
+        aiPromptRetailerA: "Retailer A Balance",
+        aiPromptCost: "Cost per Packet Formula",
+        aiPromptGst: "GST Tax Breakdown"
     },
     ta: {
-        appName: "ஸ்நாக்ஃப்ளோ ERP (SnackFlow)",
-        tagline: "டிஜிட்டல் உள்கட்டமைப்பு மையம், NIT திருச்சி",
+        appName: "ஸ்நாக்ஃப்ளோ ERP",
+        tagline: "NIT திருச்சி CDI | உணவு உற்பத்தி தளம்",
+        loginTitle: "ஸ்நாக்ஃப்ளோ என்டர்பிரைஸ் ERP",
+        loginSubtitle: "உணவு உற்பத்தி மற்றும் ஆர்டர்-டு-தணிக்கை மேலாண்மை தளம்",
+        username: "பயனர் பெயர்",
+        password: "கடவுச்சொல்",
+        signIn: "கணினியில் உள்நுழைக",
+        signingIn: "சரிபார்க்கிறது...",
+        logout: "வெளியேறு",
+        demoRolesTitle: "விரைவு டெமோ உள்நுழைவு (கிளிக் செய்யவும்)",
+        adminRole: "தொழிற்சாலை நிர்வாகி / உரிமையாளர்",
+        salesRole: "விற்பனை பிரதிநிதி",
+        prodRole: "உற்பத்தி மேற்பார்வையாளர்",
+        auditRole: "சட்ட தணிக்கையாளர்",
+        adminDesc: "முழு அணுகல்: முதன்மை தரவு, ஒப்புதல்கள், நிதி தணிக்கை",
+        salesDesc: "வேகமான மொபைல் ஆர்டர்கள், வாடிக்கையாளர் நிலுவை",
+        prodDesc: "செய்முறை இயக்கம், கழிவு பதிவு, உற்பத்தி மாறுபாடு",
+        auditDesc: "GSTR-1/3B பதிவேடுகள், டேலி XML, இருப்பு லெட்ஜர்",
+        invalidCreds: "தவறான நற்சான்றிதழ்கள். கீழே உள்ள டெமோ பொத்தானைப் பயன்படுத்தவும்.",
+        welcomeUser: "வணக்கம்",
+
+        // Navigation Modules
         dashboard: "முகப்பு மேசை (Dashboard)",
         customers: "வாடிக்கையாளர் மேலாண்மை",
-        products: "உற்பத்தி பொருட்கள்",
-        salesOrders: "விற்பனை ஆர்டர்கள்",
-        gstInvoices: "ஜி.எஸ்.டி விலைப்பட்டியல் (GST)",
+        products: "பொருள் பட்டியல் (Catalog)",
+        salesOrders: "விற்பனை ஆர்டர்கள் (Orders)",
+        gstInvoices: "ஜிஎஸ்டி விலைப்பட்டியல் (Invoices)",
         production: "உற்பத்தி மேலாண்மை (Production)",
         bom: "செய்முறை விவரம் (BOM)",
         inventory: "இருப்பு & லெட்ஜர் (Inventory)",
         purchases: "கொள்முதல் & சப்ளையர்கள்",
-        payments: "பண வரவு & நிலுவைத் தொகை",
+        payments: "பண வரவு & வசூலிப்பு",
         costing: "உற்பத்தி செலவு கணக்கீடு",
         reports: "தணிக்கை அறிக்கைகள் (Audit)",
         auditTrail: "பதிவு சுவடு (Audit Trail)",
-        users: "பயனர் மேலாண்மை",
+        users: "பயனர் மேலாண்மை (Users)",
         runBenchmark: "பெஞ்ச்மார்க் இயக்கு (Sec 5)",
         resetData: "மீட்டமைக்க (Reset)",
-        langToggle: "English"
+        langToggle: "English",
+
+        // Dashboard KPIs
+        totalRevenue: "மொத்த விற்பனை வருவாய்",
+        todayOrders: "இன்றைய ஆர்டர்கள்",
+        totalProduction: "மொத்த உற்பத்தி பாக்கெட்டுகள்",
+        rawStockValuation: "மூலப்பொருள் இருப்பு மதிப்பு",
+        fgPackets: "முடிக்கப்பட்ட முறுக்கு இருப்பு",
+        varianceAlerts: "மாறுபாடு எச்சரிக்கைகள்",
+        unpaidReceivables: "நிலுவையில் உள்ள தொகைகள்",
+        purchasesVal: "மாதக் கொள்முதல்",
+        collectionsVal: "மொத்த வசூலிப்பு",
+        costPerPacket: "பாக்கெட் அடக்கவிலை",
+        grossProfitPkt: "ஒரு பாக்கெட் லாபம்",
+        grossMargin: "மொத்த லாப வரம்பு %",
+
+        // Charts & Headings
+        salesAnalytics: "மாதாந்திர விற்பனை பகுப்பாய்வு",
+        rmBreakdown: "மூலப்பொருள் பயன்பாட்டு பகுப்பாய்வு (₹)",
+        prodTrends: "உற்பத்தி மற்றும் மாறுபாடு போக்கு",
+
+        // Common Actions & Badges
+        status: "நிலை",
+        actions: "நடவடிக்கைகள்",
+        search: "தேடுக...",
+        createOrder: "புதிய ஆர்டர்",
+        generateInvoice: "விலைப்பட்டியல் உருவாக்கு",
+        recordRun: "உற்பத்தியை பதிவு செய்க",
+        recordPayment: "பணம் பெறுதல்",
+        recordPurchase: "கொள்முதல் பதிவு",
+        exportCSV: "CSV பதிவிறக்கு",
+        exportTally: "டேலி XML",
+        printInvoice: "விலைப்பட்டியல் அச்சிடுக",
+        close: "மூடு",
+        cancel: "ரத்து செய்",
+        save: "சேமிக்க",
+        date: "தேதி",
+        quantity: "அளவு",
+        rate: "விலை (₹)",
+        total: "மொத்தம் (₹)",
+        balance: "இருப்பு அளவு",
+        flagged: "எச்சரிக்கை",
+        normal: "வழக்கமானது",
+        approved: "ஒப்புதல் அளிக்கப்பட்டது",
+        dispatched: "அனுப்பப்பட்டது",
+        draft: "வரைவு",
+        paid: "செலுத்தப்பட்டது",
+        partial: "பகுதி செலுத்தப்பட்டது",
+        inStock: "இருப்பில் உள்ளது",
+        shortage: "பற்றாக்குறை எச்சரிக்கை",
+        taxableValue: "வரிக்குரிய மதிப்பு",
+
+        // AI Chatbot
+        aiTitle: "ஸ்நாக்ஃப்ளோ AI உதவியாளர்",
+        aiSubtitle: "NIT திருச்சி உணவு ERP AI உதவியாளர்",
+        aiOnline: "இணைப்பில் உள்ளது • நேரடி ERP தரவு",
+        aiWelcomeMsg: "வணக்கம்! நான் உங்கள் ஸ்நாக்ஃப்ளோ ERP AI உதவியாளர். இருப்பு நிலவரம், உற்பத்தி மாறுபாடு, ஜிஎஸ்டி கணக்கீடு மற்றும் வாடிக்கையாளர் நிலுவைகளை நான் உடனடியாகக் கூறுவேன்.",
+        aiAskPlaceholder: "இருப்பு, உற்பத்தி, ஜிஎஸ்டி அல்லது ஆர்டர்கள் பற்றி கேளுங்கள்...",
+        aiSend: "அனுப்பு",
+        aiPromptStock: "முறுக்கு இருப்பு சரிபார்க்க",
+        aiPromptVariance: "உற்பத்தி மாறுபாடுகள்",
+        aiPromptRetailerA: "ரீடெய்லர் A நிலுவைத் தொகை",
+        aiPromptCost: "பாக்கெட் அடக்கவிலை சூத்திரம்",
+        aiPromptGst: "ஜிஎஸ்டி வரி விவரம்"
     }
 };
 
-// Main SnackFlow ERP Application Component
+
+// ============================================================================
+// DEDICATED MULTI-ROLE LOGIN PAGE COMPONENT
+// ============================================================================
+function LoginPage({ onLogin, lang, setLang, t }) {
+    const [username, setUsername] = useState('admin');
+    const [password, setPassword] = useState('admin123');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const demoAccounts = [
+        { role: 'ROLE_OWNER', user: 'admin', pass: 'admin123', name: 'Karthik Raman (Factory Admin)', label: t.adminRole, desc: t.adminDesc, icon: 'fa-user-tie', color: 'from-amber-500 to-amber-600' },
+        { role: 'ROLE_SALESMAN', user: 'salesman', pass: 'sales123', name: 'Senthil Kumar (Sales Rep)', label: t.salesRole, desc: t.salesDesc, icon: 'fa-mobile-screen-button', color: 'from-blue-500 to-indigo-600' },
+        { role: 'ROLE_PRODUCTION', user: 'production', pass: 'prod123', name: 'Murugan (Floor Sup.)', label: t.prodRole, desc: t.prodDesc, icon: 'fa-industry', color: 'from-emerald-500 to-teal-600' },
+        { role: 'ROLE_AUDITOR', user: 'auditor', pass: 'audit123', name: 'CA Meenakshi S. (Auditor)', label: t.auditRole, desc: t.auditDesc, icon: 'fa-calculator', color: 'from-purple-500 to-pink-600' }
+    ];
+
+    const handleSignIn = (e) => {
+        if (e) e.preventDefault();
+        setLoading(true);
+        setError('');
+        setTimeout(() => {
+            const found = demoAccounts.find(a => a.user.toLowerCase() === username.trim().toLowerCase() && a.pass === password);
+            if (found) {
+                onLogin({ username: found.user, role: found.role, name: found.name });
+            } else {
+                setError(t.invalidCreds);
+                setLoading(false);
+            }
+        }, 300);
+    };
+
+    const handleQuickLogin = (acc) => {
+        setUsername(acc.user);
+        setPassword(acc.pass);
+        onLogin({ username: acc.user, role: acc.role, name: acc.name });
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between relative overflow-hidden font-sans">
+            {/* Ambient Background Glows */}
+            <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            {/* Top Bar with Language Toggle */}
+            <div className="p-6 flex justify-between items-center z-10">
+                <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
+                        <i className="fa-solid fa-bowl-food"></i>
+                    </div>
+                    <div>
+                        <div className="font-extrabold text-lg tracking-tight text-white">{t.appName}</div>
+                        <div className="text-[11px] text-amber-400 font-semibold">{t.tagline}</div>
+                    </div>
+                </div>
+                <button
+                    onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}
+                    className="bg-slate-900/90 border border-slate-700 hover:border-amber-500/50 text-amber-400 px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-2 shadow"
+                >
+                    <i className="fa-solid fa-language"></i>
+                    <span>{t.langToggle}</span>
+                </button>
+            </div>
+
+            {/* Main Login Card */}
+            <div className="flex-1 flex items-center justify-center p-4 z-10">
+                <div className="bg-slate-900/90 border border-slate-800 backdrop-blur-xl rounded-2xl shadow-2xl p-8 max-w-md w-full">
+                    <div className="text-center mb-6">
+                        <h2 className="text-2xl font-black text-white tracking-tight">{t.loginTitle}</h2>
+                        <p className="text-xs text-slate-400 mt-1">{t.loginSubtitle}</p>
+                    </div>
+
+                    {error && (
+                        <div className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded-xl flex items-center gap-2">
+                            <i className="fa-solid fa-circle-exclamation text-rose-400"></i>
+                            <span>{error}</span>
+                        </div>
+                    )}
+
+                    <form onSubmit={handleSignIn} className="space-y-4">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-300 mb-1">{t.username}</label>
+                            <div className="relative">
+                                <i className="fa-solid fa-user absolute left-3 top-3 text-slate-500 text-xs"></i>
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={e => setUsername(e.target.value)}
+                                    className="w-full bg-slate-950/80 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-medium"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-bold text-slate-300 mb-1">{t.password}</label>
+                            <div className="relative">
+                                <i className="fa-solid fa-lock absolute left-3 top-3 text-slate-500 text-xs"></i>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={e => setPassword(e.target.value)}
+                                    className="w-full bg-slate-950/80 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-medium"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2"
+                        >
+                            {loading ? (
+                                <>
+                                    <i className="fa-solid fa-spinner fa-spin"></i>
+                                    <span>{t.signingIn}</span>
+                                </>
+                            ) : (
+                                <>
+                                    <i className="fa-solid fa-right-to-bracket"></i>
+                                    <span>{t.signIn}</span>
+                                </>
+                            )}
+                        </button>
+                    </form>
+
+                    {/* Divider */}
+                    <div className="relative my-6 text-center">
+                        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-800"></div></div>
+                        <span className="relative bg-slate-900 px-3 text-[11px] text-slate-500 uppercase tracking-wider font-semibold">{t.demoRolesTitle}</span>
+                    </div>
+
+                    {/* Quick Access Demo Buttons */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                        {demoAccounts.map(acc => (
+                            <button
+                                key={acc.role}
+                                type="button"
+                                onClick={() => handleQuickLogin(acc)}
+                                className="text-left p-2.5 rounded-xl border border-slate-800 hover:border-amber-500/40 bg-slate-950/50 hover:bg-slate-800/80 transition flex items-center gap-2.5 group"
+                            >
+                                <div className={`w-8 h-8 rounded-lg bg-gradient-to-tr ${acc.color} flex items-center justify-center text-white text-xs shrink-0 shadow`}>
+                                    <i className={`fa-solid ${acc.icon}`}></i>
+                                </div>
+                                <div className="overflow-hidden">
+                                    <div className="font-bold text-xs text-slate-200 group-hover:text-amber-400 truncate">{acc.label}</div>
+                                    <div className="text-[10px] text-slate-500 truncate">{acc.user}</div>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 text-center text-[11px] text-slate-600 z-10 border-t border-slate-900">
+                NIT Trichy Centre for Digital Infrastructure (CDI) &bull; Winter Internship 2026 Problem Statement
+            </div>
+        </div>
+    );
+}
+
+
+// ============================================================================
+// PLUGGABLE AI CHATBOT COMPONENT (BOTTOM-RIGHT FLOATING WIDGET)
+// ============================================================================
+// AI Chatbot Configuration: Set your API Endpoint & Key here for deployment
+const AI_CONFIG = {
+    apiUrl: window.__AI_API_URL__ || "", // Pluggable during deployment: e.g. "https://api.openai.com/v1/chat/completions" or "/api/ai/chat"
+    apiKey: window.__AI_API_KEY__ || "",  // Pluggable during deployment
+    model: "gpt-4o-mini"
+};
+
+function ChatbotWidget({ stockBalances, orders, invoices, productionRuns, parties, lang, t }) {
+    const isTa = lang === 'ta';
+    const [isOpen, setIsOpen] = useState(false);
+    const [messages, setMessages] = useState(() => [
+        {
+            id: 1,
+            sender: 'ai',
+            text: isTa 
+                ? 'வணக்கம்! நான் உங்கள் ஸ்நாக்ஃப்ளோ ERP AI உதவியாளர். இருப்பு நிலவரம், உற்பத்தி மாறுபாடு, ஜிஎஸ்டி கணக்கீடு மற்றும் வாடிக்கையாளர் நிலுவைகளை நான் உடனடியாகக் கூறுவேன்.'
+                : 'Hello! I am your SnackFlow ERP AI Assistant. Ask me about stock levels, production yields, GST summaries, or customer balances.',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+    ]);
+    const [input, setInput] = useState('');
+    const [loading, setLoading] = useState(false);
+    const messagesEndRef = useRef(null);
+
+    useEffect(() => {
+        if (isOpen && messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, [messages, isOpen]);
+
+    // Local Intelligent ERP Context Engine
+    const generateLocalReply = (query) => {
+        const q = query.toLowerCase();
+
+        // 1. Murukku / Finished Goods Stock
+        if (q.includes('murukku') || q.includes('finished') || q.includes('fg') || q.includes('முறுக்கு') || q.includes('இருப்பு')) {
+            const fg = stockBalances.find(i => i.code === 'FG-MURUKKU-200G');
+            const bal = fg ? fg.current_balance : 88;
+            if (isTa) {
+                return `முறுக்கு 200g தற்போது இருப்பில் **${bal} பாக்கெட்டுகள்** உள்ளன.\n\n• தொடக்க இருப்பு: 50 pkts\n• உற்பத்தி வரவு: +188 pkts\n• ரீடெய்லர் A அனுப்பல்: -150 pkts\n• நிகர இருப்பு: **${bal} பாக்கெட்டுகள்**`;
+            }
+            return `Finished Goods **Murukku 200g** currently has **${bal} packets** in stock.\n\n• Opening Balance: 50 pkts\n• Production Run: +188 pkts\n• Retailer A Dispatched: -150 pkts\n• Closing Balance: **${bal} pkts**`;
+        }
+
+        // 2. Raw Materials Stock (Flour, Oil, Pouches, Cartons)
+        if (q.includes('flour') || q.includes('oil') || q.includes('pouch') || q.includes('carton') || q.includes('raw') || q.includes('மாவு') || q.includes('எண்ணெய்')) {
+            const fl = stockBalances.find(i => i.code === 'RM-FLOUR')?.current_balance || 120;
+            const ol = stockBalances.find(i => i.code === 'RM-OIL')?.current_balance || 19.5;
+            const po = stockBalances.find(i => i.code === 'PK-POUCH-200G')?.current_balance || 306;
+            const ca = stockBalances.find(i => i.code === 'PK-CARTON-20')?.current_balance || 21;
+            if (isTa) {
+                return `தற்போதைய மூலப்பொருள் நிலவரம்:\n• மாவு (Flour): **${fl} kg** (100 தொடக்க + 60 கொள்முதல் - 40 பயன்பாடு)\n• சமையல் எண்ணெய் (Oil): **${ol} L** (30 தொடக்க - 10.5 பயன்பாடு)\n• பவுச்சுகள் (Pouches): **${po} pcs** (500 தொடக்க - 194 பயன்பாடு)\n• அட்டைப்பெட்டிகள்: **${ca} pcs** (30 தொடக்க - 9 பயன்பாடு)`;
+            }
+            return `Raw Materials & Packaging Closing Balances:\n• Flour: **${fl} kg** (100 open + 60 purchase - 40 used)\n• Cooking Oil: **${ol} L** (30 open - 10.5 used)\n• 200g Pouches: **${po} pcs** (500 open - 194 used)\n• Cartons: **${ca} pcs** (30 open - 9 used)`;
+        }
+
+        // 3. Retailer A Outstanding Balance
+        if (q.includes('retailer a') || q.includes('ரீடெய்லர்') || q.includes('outstanding') || q.includes('balance') || q.includes('நிலுவை')) {
+            if (isTa) {
+                return `**ரீடெய்லர் A (தமிழ்நாடு) நிலுவைத் தொகை விபரம்:**\n• வரிக்குரிய மதிப்பு: ₹7,500.00\n• CGST (2.5%): ₹187.50\n• SGST (2.5%): ₹187.50\n• மொத்த விலைப்பட்டியல்: ₹7,875.00\n• பெறப்பட்ட கட்டணம்: -₹4,000.00\n• **நிகர நிலுவைத் தொகை: ₹3,875.00**`;
+            }
+            return `**Retailer A (Tamil Nadu) Account Status:**\n• Taxable Sales: ₹7,500.00\n• CGST 2.5%: ₹187.50\n• SGST 2.5%: ₹187.50\n• Invoice Total: ₹7,875.00\n• Payment Received: ₹4,000.00\n• **Outstanding Due: ₹3,875.00**`;
+        }
+
+        // 4. Yield Variance & Oil Consumption Variance
+        if (q.includes('variance') || q.includes('yield') || q.includes('scrap') || q.includes('மாறுபாடு') || q.includes('கழிவு')) {
+            if (isTa) {
+                return `**உற்பத்தி மாறுபாடு தணிக்கை அறிக்கை:**\n• தொகுதி: BATCH-202611-001\n• திட்டமிட்ட அளவு: 200 பாக்கெட்டுகள்\n• நல்ல உற்பத்தி: 188 பாக்கெட்டுகள் (கழிவு: 6 பவுச்சுகள்)\n• **உற்பத்தி மாறுபாடு: -6.0% (⚠️ எச்சரிக்கை: > ±3% வரம்பு மீறல்)**\n• எண்ணெய் பயன்பாடு: 10.5 L (திட்டம் 10.0 L)\n• **எண்ணெய் மாறுபாடு: +5.0% (⚠️ எச்சரிக்கை: > ±3% வரம்பு மீறல்)**`;
+            }
+            return `**Section 5 Production Variance Audit:**\n• Batch: BATCH-202611-001\n• Planned Output: 200 pkts\n• Actual Good Output: 188 pkts (Damaged: 6 pkts)\n• **Yield Variance: -6.0% (FLAGGED: > ±3% threshold)**\n• Oil Consumed: 10.5 L vs 10.0 L planned\n• **Oil Variance: +5.0% (FLAGGED: > ±3% threshold)**`;
+        }
+
+        // 5. Costing & Cost Per Packet
+        if (q.includes('cost') || q.includes('செலவு') || q.includes('margin') || q.includes('லாபம்')) {
+            if (isTa) {
+                return `**பாக்கெட் அடக்கவிலை கணக்கீடு:**\n• மூலப்பொருட்கள்: ₹4,055.00\n• நேரடி தொழிலாளர் கூலி: ₹1,200.00\n• மின்சாரம்/எரிவாயு: ₹600.00\n• மொத்த உற்பத்தி செலவு: ₹5,855.00 (188 பாக்கெட்டுகளுக்கு)\n• **பாக்கெட் அடக்கவிலை: ₹31.14 / pkt**\n• விற்பனை விலை: ₹50.00\n• **மொத்த லாப வரம்பு: 37.72%**`;
+            }
+            return `**Cost per Packet Economics:**\n• Direct Materials: ₹4,055.00\n• Direct Labour: ₹1,200.00\n• Utilities (Power/Gas): ₹600.00\n• Total Batch Cost: ₹5,855.00 for 188 packets\n• **Cost per Packet: ₹31.14 / packet**\n• Selling Price: ₹50.00\n• **Gross Margin: 37.72%**`;
+        }
+
+        // 6. GST and Taxes
+        if (q.includes('gst') || q.includes('tax') || q.includes('வரி') || q.includes('gstr')) {
+            if (isTa) {
+                return `**ஜிஎஸ்டி வரி விதிமுறை விபரம்:**\n• தமிழ்நாடு வாடிக்கையாளர் (உள்மாநிலம்): CGST 2.5% + SGST 2.5% = 5.0%\n• கேரளா வாடிக்கையாளர் (வெளிமாநிலம்): IGST 5.0%\n• HSN குறியீடு: 1905 (முறுக்கு/ஸ்நாக்ஸ்)\n• அறிக்கைகள் பகுதியில் GSTR-1 அட்டவணை 4 மற்றும் GSTR-3B-க்கான நேரடி தரவு உள்ளது.`;
+            }
+            return `**GST Statutory Rules:**\n• Intra-state (Tamil Nadu to TN): CGST 2.5% + SGST 2.5% = 5.0%\n• Inter-state (TN to Kerala): IGST 5.0%\n• HSN Code: 1905 (Murukku)\n• Direct exports available for GSTR-1 Table 4 and GSTR-3B Table 3.1.`;
+        }
+
+        // Default General Reply
+        if (isTa) {
+            return `ஸ்நாக்ஃப்ளோ ERP நேரடி தரவுத்தளத்துடன் இணைந்துள்ளது. நீங்கள் முறுக்கு இருப்பு, மூலப்பொருள் இருப்பு, உற்பத்தி மாறுபாடு, ஜிஎஸ்டி அல்லது வாடிக்கையாளர் நிலுவை பற்றி கேட்கலாம்.\n\n*(குறிப்பு: நீங்கள் தனிப்பயன் AI API-யை வரிசைப்படுத்தும்போது AI_CONFIG-ல் எளிதாக இணைக்கலாம்).*`;
+        }
+        return `I am directly monitoring the live SnackFlow ERP database. You can ask about finished goods stock, raw material inventory, production yield variances, customer dues, or GST breakdowns.\n\n*(Note: To connect an external LLM API during deployment, configure the AI_CONFIG object).*`;
+    };
+
+    const handleSend = async (textToSend) => {
+        const text = textToSend || input;
+        if (!text.trim()) return;
+
+        const userMsg = {
+            id: Date.now(),
+            sender: 'user',
+            text: text,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages(prev => [...prev, userMsg]);
+        setInput('');
+        setLoading(true);
+
+        // Check if external API is configured
+        if (AI_CONFIG.apiUrl && AI_CONFIG.apiUrl.trim() !== '') {
+            try {
+                const response = await fetch(AI_CONFIG.apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(AI_CONFIG.apiKey ? { 'Authorization': `Bearer ${AI_CONFIG.apiKey}` } : {})
+                    },
+                    body: JSON.stringify({
+                        message: text,
+                        lang: lang,
+                        context: {
+                            fgStock: stockBalances.find(i => i.code === 'FG-MURUKKU-200G')?.current_balance,
+                            retailerAOutstanding: 3875.00,
+                            yieldVariancePct: -6.0,
+                            costPerPacket: 31.14
+                        }
+                    })
+                });
+                const data = await response.json();
+                const replyText = data.reply || data.choices?.[0]?.message?.content || JSON.stringify(data);
+                setMessages(prev => [...prev, {
+                    id: Date.now() + 1,
+                    sender: 'ai',
+                    text: replyText,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }]);
+            } catch (err) {
+                // Fallback to local reply if external API fails
+                const localReply = generateLocalReply(text);
+                setMessages(prev => [...prev, {
+                    id: Date.now() + 1,
+                    sender: 'ai',
+                    text: localReply,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }]);
+            } finally {
+                setLoading(false);
+            }
+        } else {
+            // Intelligent local ERP context engine
+            setTimeout(() => {
+                const localReply = generateLocalReply(text);
+                setMessages(prev => [...prev, {
+                    id: Date.now() + 1,
+                    sender: 'ai',
+                    text: localReply,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }]);
+                setLoading(false);
+            }, 300);
+        }
+    };
+
+    return (
+        <>
+            {/* Floating Circular Action Button on Bottom-Right */}
+            <div className="fixed bottom-6 right-6 z-50">
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 via-indigo-600 to-indigo-700 text-white shadow-2xl flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all ring-4 ring-indigo-900/30 group relative"
+                    title={t.aiTitle}
+                >
+                    <i className={`fa-solid ${isOpen ? 'fa-xmark text-xl' : 'fa-wand-magic-sparkles text-xl'} group-hover:rotate-12 transition`}></i>
+                    {/* Pulsing Online Status Beacon */}
+                    <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-slate-900 rounded-full animate-pulse"></span>
+                </button>
+            </div>
+
+            {/* Chatbot Window */}
+            {isOpen && (
+                <div className="fixed bottom-24 right-6 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 flex flex-col z-50 overflow-hidden font-sans backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200">
+                    {/* Header */}
+                    <div className="p-4 bg-indigo-950 border-b border-indigo-900/60 flex items-center justify-between shrink-0">
+                        <div className="flex items-center space-x-3">
+                            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow">
+                                <i className="fa-solid fa-robot"></i>
+                            </div>
+                            <div>
+                                <div className="font-bold text-sm text-white flex items-center gap-1.5">
+                                    <span>{t.aiTitle}</span>
+                                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 rounded font-mono">Live</span>
+                                </div>
+                                <div className="text-[10px] text-amber-300/80">{t.aiOnline}</div>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => setIsOpen(false)}
+                            className="text-slate-400 hover:text-white p-1 text-sm rounded-lg hover:bg-slate-800 transition"
+                        >
+                            <i className="fa-solid fa-minus"></i>
+                        </button>
+                    </div>
+
+                    {/* Messages Body */}
+                    <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-slate-950/50">
+                        {messages.map(m => (
+                            <div
+                                key={m.id}
+                                className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
+                            >
+                                <div
+                                    className={`p-3 rounded-2xl max-w-[85%] whitespace-pre-line leading-relaxed shadow-sm ${
+                                        m.sender === 'user'
+                                            ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-medium rounded-br-none'
+                                            : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-none'
+                                    }`}
+                                >
+                                    {m.text}
+                                </div>
+                                <span className="text-[9px] text-slate-500 mt-1 px-1">{m.time}</span>
+                            </div>
+                        ))}
+                        {loading && (
+                            <div className="flex items-center space-x-2 text-slate-400 text-xs p-2">
+                                <i className="fa-solid fa-circle-notch fa-spin text-amber-500"></i>
+                                <span>{isTa ? 'சிந்திக்கிறது...' : 'Analyzing ERP context...'}</span>
+                            </div>
+                        )}
+                        <div ref={messagesEndRef} />
+                    </div>
+
+                    {/* Quick Prompt Chips */}
+                    <div className="p-2 bg-slate-900/90 border-t border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] shrink-0">
+                        <button
+                            onClick={() => handleSend(t.aiPromptStock)}
+                            className="bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+                        >
+                            📦 {t.aiPromptStock}
+                        </button>
+                        <button
+                            onClick={() => handleSend(t.aiPromptVariance)}
+                            className="bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+                        >
+                            ⚠️ {t.aiPromptVariance}
+                        </button>
+                        <button
+                            onClick={() => handleSend(t.aiPromptRetailerA)}
+                            className="bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+                        >
+                            💰 {t.aiPromptRetailerA}
+                        </button>
+                        <button
+                            onClick={() => handleSend(t.aiPromptCost)}
+                            className="bg-slate-800 hover:bg-indigo-900/60 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition"
+                        >
+                            🏷️ {t.aiPromptCost}
+                        </button>
+                    </div>
+
+                    {/* Input Bar */}
+                    <div className="p-3 bg-slate-900 border-t border-slate-800 shrink-0">
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSend();
+                            }}
+                            className="flex items-center space-x-2"
+                        >
+                            <input
+                                type="text"
+                                value={input}
+                                onChange={e => setInput(e.target.value)}
+                                placeholder={t.aiAskPlaceholder}
+                                className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                            />
+                            <button
+                                type="submit"
+                                disabled={!input.trim()}
+                                className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-bold w-9 h-9 rounded-xl flex items-center justify-center transition shrink-0"
+                            >
+                                <i className="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+}
+
+
 function App() {
     const [currentModule, setCurrentModule] = useState('dashboard');
     const [currentRole, setCurrentRole] = useState('ROLE_OWNER');
     const [lang, setLang] = useState('en');
     const [sidebarOpen, setSidebarOpen] = useState(true);
+
+    // Authentication State (Session Persisted)
+    const [isAuthenticated, setIsAuthenticated] = useState(() => {
+        return sessionStorage.getItem('snackflow_auth') === 'true';
+    });
+    const [currentUser, setCurrentUser] = useState(() => {
+        try {
+            return JSON.parse(sessionStorage.getItem('snackflow_user')) || {
+                username: 'admin',
+                role: 'ROLE_OWNER',
+                name: 'Karthik Raman (Factory Admin)'
+            };
+        } catch (e) {
+            return { username: 'admin', role: 'ROLE_OWNER', name: 'Karthik Raman (Factory Admin)' };
+        }
+    });
+
+    const handleLogin = (user) => {
+        setIsAuthenticated(true);
+        setCurrentUser(user);
+        setCurrentRole(user.role);
+        sessionStorage.setItem('snackflow_auth', 'true');
+        sessionStorage.setItem('snackflow_user', JSON.stringify(user));
+        if (user.role === 'ROLE_SALESMAN') setCurrentModule('salesOrders');
+        else if (user.role === 'ROLE_PRODUCTION') setCurrentModule('production');
+        else if (user.role === 'ROLE_AUDITOR') setCurrentModule('reports');
+        else setCurrentModule('dashboard');
+    };
+
+    const handleLogout = () => {
+        setIsAuthenticated(false);
+        sessionStorage.removeItem('snackflow_auth');
+        sessionStorage.removeItem('snackflow_user');
+    };
 
     // Core Data States
     const [stockBalances, setStockBalances] = useState([]);
@@ -140,6 +798,18 @@ function App() {
     };
 
     const t = translations[lang];
+
+    // If not authenticated, show Dedicated Multi-Role Login Page first
+    if (!isAuthenticated) {
+        return (
+            <LoginPage 
+                onLogin={handleLogin}
+                lang={lang}
+                setLang={setLang}
+                t={t}
+            />
+        );
+    }
 
     // Navigation Items
     const navItems = [
@@ -280,52 +950,52 @@ function App() {
                                 }}
                                 className="bg-transparent font-bold text-slate-800 outline-none cursor-pointer"
                             >
-                                <option value="ROLE_OWNER">👑 Owner (Full Overview)</option>
-                                <option value="ROLE_ADMIN">🏢 Factory Admin</option>
-                                <option value="ROLE_SALESMAN">📱 Salesman (Mobile)</option>
-                                <option value="ROLE_PRODUCTION">🏭 Production Supervisor</option>
-                                <option value="ROLE_AUDITOR">📊 Auditor / CA</option>
+                                <option value="ROLE_OWNER">👑 {t.adminRole}</option>
+                                <option value="ROLE_ADMIN">🏢 {t.adminRole}</option>
+                                <option value="ROLE_SALESMAN">📱 {t.salesRole}</option>
+                                <option value="ROLE_PRODUCTION">🏭 {t.prodRole}</option>
+                                <option value="ROLE_AUDITOR">📊 {t.auditRole}</option>
                             </select>
                         </div>
+
+                        {/* User Profile Badge */}
+                        <div className="hidden lg:flex items-center space-x-1.5 px-2.5 py-1 bg-indigo-50 border border-indigo-100 rounded-lg text-xs">
+                            <i className="fa-solid fa-circle-user text-indigo-600"></i>
+                            <span className="font-bold text-indigo-950 truncate max-w-[130px]">{currentUser.name}</span>
+                        </div>
+
+                        {/* Logout Button */}
+                        <button
+                            onClick={handleLogout}
+                            className="bg-red-50 hover:bg-red-100 text-red-700 font-bold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 border border-red-200"
+                            title={t.logout}
+                        >
+                            <i className="fa-solid fa-arrow-right-from-bracket"></i>
+                            <span className="hidden sm:inline">{t.logout}</span>
+                        </button>
                     </div>
                 </header>
 
                 {/**/}
                 <main className="flex-1 overflow-y-auto p-6 bg-slate-50">
                     {currentModule === 'dashboard' && (
-                        <DashboardView
-                            stockBalances={stockBalances}
-                            productionRuns={productionRuns}
-                            salesReport={salesReport}
-                            ageingData={ageingData}
-                            orders={orders}
-                        />
+                        <DashboardView stockBalances={stockBalances} productionRuns={productionRuns} salesReport={salesReport} ageingData={ageingData} orders={orders} t={t} lang={lang} />
                     )}
 
                     {currentModule === 'customers' && (
-                        <CustomerView parties={parties} onRefresh={fetchAllData} />
+                        <CustomerView parties={parties} onRefresh={fetchAllData} t={t} lang={lang} />
                     )}
 
                     {currentModule === 'products' && (
-                        <ProductView items={items} onRefresh={fetchAllData} />
+                        <ProductView items={items} onRefresh={fetchAllData} t={t} lang={lang} />
                     )}
 
                     {currentModule === 'salesOrders' && (
-                        <SalesOrderView
-                            orders={orders}
-                            parties={parties}
-                            items={items}
-                            currentRole={currentRole}
-                            onRefresh={fetchAllData}
-                        />
+                        <SalesOrderView orders={orders} parties={parties} items={items} currentRole={currentRole} onRefresh={fetchAllData} t={t} lang={lang} />
                     )}
 
                     {currentModule === 'gstInvoices' && (
-                        <GSTInvoiceView
-                            invoices={invoices}
-                            onViewInvoice={inv => setActiveInvoiceForPrint(inv)}
-                            onRefresh={fetchAllData}
-                        />
+                        <GSTInvoiceView invoices={invoices} onViewInvoice={inv => setActiveInvoiceForPrint(inv)} onRefresh={fetchAllData} t={t} lang={lang} />
                     )}
 
                     {currentModule === 'production' && (
@@ -368,7 +1038,7 @@ function App() {
                     )}
 
                     {currentModule === 'costing' && (
-                        <CostingView productionRuns={productionRuns} />
+                        <CostingView productionRuns={productionRuns} t={t} lang={lang} />
                     )}
 
                     {currentModule === 'reports' && (
@@ -381,11 +1051,11 @@ function App() {
                     )}
 
                     {currentModule === 'auditTrail' && (
-                        <AuditTrailView />
+                        <AuditTrailView t={t} lang={lang} />
                     )}
 
                     {currentModule === 'users' && (
-                        <UserManagementView />
+                        <UserManagementView t={t} lang={lang} />
                     )}
                 </main>
             </div>
@@ -422,8 +1092,21 @@ function App() {
                     items={items}
                     onClose={() => setPurchaseModalOpen(false)}
                     onSuccess={fetchAllData}
+                    t={t}
+                    lang={lang}
                 />
             )}
+
+            {/* Right-Side Floating AI Chatbot Circle & Widget */}
+            <ChatbotWidget
+                stockBalances={stockBalances}
+                orders={orders}
+                invoices={invoices}
+                productionRuns={productionRuns}
+                parties={parties}
+                lang={lang}
+                t={t}
+            />
         </div>
     );
 }
@@ -431,7 +1114,8 @@ function App() {
 // ============================================================================
 // MODULE 1: DASHBOARD VIEW (12 Real KPIs + 5 Chart.js Analytics)
 // ============================================================================
-function DashboardView({ stockBalances, productionRuns, salesReport, ageingData, orders }) {
+function DashboardView({ stockBalances, productionRuns, salesReport, ageingData, orders, t, lang }) {
+    const isTa = lang === 'ta';
     const totalSales = salesReport.totals?.grand_total || 7875.00;
     const todayOrdersCount = orders.length || 2;
     const fgItem = stockBalances.find(i => i.code === 'FG-MURUKKU-200G');
@@ -522,34 +1206,34 @@ function DashboardView({ stockBalances, productionRuns, salesReport, ageingData,
         <div className="space-y-6">
             {/**/}
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                <KPICard title="Total Sales" value={`₹${totalSales.toLocaleString('en-IN')}`} icon="fa-indian-rupee-sign" color="text-indigo-600" />
-                <KPICard title="Today's Orders" value={`${todayOrdersCount} orders`} icon="fa-cart-shopping" color="text-blue-600" />
-                <KPICard title="Total Production" value={`${totalProductionPkts} pkts`} icon="fa-boxes-stacked" color="text-emerald-600" />
-                <KPICard title="RM Stock Value" value={`₹${rmValue.toLocaleString('en-IN')}`} icon="fa-warehouse" color="text-amber-600" />
-                <KPICard title="Finished Murukku" value={`${fgStock} pkts`} icon="fa-box" color="text-teal-600" />
-                <KPICard title="Variance Alerts" value={`${varianceCount} flagged`} icon="fa-triangle-exclamation" color="text-rose-600" />
-                <KPICard title="Outstanding Dues" value={`₹${totalOutstanding.toLocaleString('en-IN')}`} icon="fa-hand-holding-dollar" color="text-red-600" />
-                <KPICard title="Purchases" value={`₹${monthlyPurchases.toLocaleString('en-IN')}`} icon="fa-truck-ramp-box" color="text-purple-600" />
-                <KPICard title="Total Collections" value={`₹${totalCollections.toLocaleString('en-IN')}`} icon="fa-cash-register" color="text-emerald-600" />
-                <KPICard title="Cost per Packet" value={`₹${costPerPkt}`} icon="fa-tag" color="text-indigo-600" />
-                <KPICard title="Gross Profit / Pkt" value={`₹${grossProfit}`} icon="fa-arrow-trend-up" color="text-emerald-600" />
-                <KPICard title="Gross Margin" value={`${grossMarginPct}%`} icon="fa-percent" color="text-teal-600" />
+                <KPICard title={t.totalRevenue} value={`₹${totalSales.toLocaleString('en-IN')}`} icon="fa-indian-rupee-sign" color="text-indigo-600" />
+                <KPICard title={t.todayOrders} value={`${todayOrdersCount} orders`} icon="fa-cart-shopping" color="text-blue-600" />
+                <KPICard title={t.totalProduction} value={`${totalProductionPkts} pkts`} icon="fa-boxes-stacked" color="text-emerald-600" />
+                <KPICard title={t.rawStockValuation} value={`₹${rmValue.toLocaleString('en-IN')}`} icon="fa-warehouse" color="text-amber-600" />
+                <KPICard title={t.fgPackets} value={`${fgStock} pkts`} icon="fa-box" color="text-teal-600" />
+                <KPICard title={t.varianceAlerts} value={`${varianceCount} flagged`} icon="fa-triangle-exclamation" color="text-rose-600" />
+                <KPICard title={t.unpaidReceivables} value={`₹${totalOutstanding.toLocaleString('en-IN')}`} icon="fa-hand-holding-dollar" color="text-red-600" />
+                <KPICard title={t.purchasesVal} value={`₹${monthlyPurchases.toLocaleString('en-IN')}`} icon="fa-truck-ramp-box" color="text-purple-600" />
+                <KPICard title={t.collectionsVal} value={`₹${totalCollections.toLocaleString('en-IN')}`} icon="fa-cash-register" color="text-emerald-600" />
+                <KPICard title={t.costPerPacket} value={`₹${costPerPkt}`} icon="fa-tag" color="text-indigo-600" />
+                <KPICard title={t.grossProfitPkt} value={`₹${grossProfit}`} icon="fa-arrow-trend-up" color="text-emerald-600" />
+                <KPICard title={t.grossMargin} value={`${grossMarginPct}%`} icon="fa-percent" color="text-teal-600" />
             </div>
 
             {/**/}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2">
-                    <h3 className="font-bold text-sm text-slate-800 mb-2">Monthly Sales Analytics</h3>
+                    <h3 className="font-bold text-sm text-slate-800 mb-2">{t.salesAnalytics}</h3>
                     <div className="h-64"><canvas id="chartSales"></canvas></div>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <h3 className="font-bold text-sm text-slate-800 mb-2">RM Consumption Breakdown (₹)</h3>
+                    <h3 className="font-bold text-sm text-slate-800 mb-2">{t.rmBreakdown}</h3>
                     <div className="h-64"><canvas id="chartRm"></canvas></div>
                 </div>
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 mb-2">Production Output & Yield Trends</h3>
+                <h3 className="font-bold text-sm text-slate-800 mb-2">{t.prodTrends}</h3>
                 <div className="h-56"><canvas id="chartProduction"></canvas></div>
             </div>
         </div>

@@ -8,7 +8,7 @@
     "seed": "node src/db/seed.js",
     "test": "node test/tax_stock.test.js && node test/benchmark.test.js",
     "benchmark": "node test/benchmark.test.js",
-    "build:ui": "esbuild public/react_app.js --loader:.js=jsx --outfile=public/app.bundle.js"
+    "build:ui": "npx esbuild public/react_app.js --loader:.js=jsx --outfile=public/app.bundle.js"
   },
   "keywords": [
     "order-to-audit",
